@@ -137,7 +137,7 @@ export function Composer({
           <div className="composer-input-row">
             <textarea
               ref={textarea}
-              aria-label="Message DeepSeek"
+              aria-label="Message Kyro"
               rows={1}
               placeholder={
                 mode === "code"

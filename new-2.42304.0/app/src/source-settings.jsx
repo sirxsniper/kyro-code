@@ -163,14 +163,14 @@ const navLabel = Object.fromEntries(tabs.map(section=>[section.id,settingsHeadin
 export function harnessSettingCopy(setting) {
   const key=`${setting?.ns}/${setting?.key}`;
   switch(key){
-    case 'bash-sandbox/timeoutMs':return {label:t('Command timeout'),description:t('How long a shell command may run before DeepSeek stops it, unless the command asks for longer.'),scale:1000,suffix:` ${t('seconds')}`};
+    case 'bash-sandbox/timeoutMs':return {label:t('Command timeout'),description:t('How long a shell command may run before Kyro stops it, unless the command asks for longer.'),scale:1000,suffix:` ${t('seconds')}`};
     case 'bash-sandbox/maxTimeoutMs':return {label:t('Longest command timeout'),description:t('The most time a single shell command may ask for.'),scale:1000,suffix:` ${t('seconds')}`};
-    case 'bash-sandbox/maxOutputBytes':return {label:t('Command output kept'),description:t('How much of each command’s output DeepSeek keeps and reads. The rest is cut.'),scale:1024,suffix:' KB'};
-    case 'agent-loop/maxParallelToolCalls':return {label:t('Parallel tool calls'),description:t('How many safe tool calls DeepSeek may run at once in one step.')};
+    case 'bash-sandbox/maxOutputBytes':return {label:t('Command output kept'),description:t('How much of each command’s output Kyro keeps and reads. The rest is cut.'),scale:1024,suffix:' KB'};
+    case 'agent-loop/maxParallelToolCalls':return {label:t('Parallel tool calls'),description:t('How many safe tool calls Kyro may run at once in one step.')};
     case 'subagent/maxDepth':return {label:t('Sub-agent depth'),description:t('How many levels of sub-agents may start further sub-agents. 0 turns sub-agents of sub-agents off.')};
     case 'subagent/maxActiveSubagents':return {label:t('Sub-agents at once'),description:t('How many sub-agents may run at the same time.')};
-    case 'web-search-deepseek/maxUses':return {label:t('Web searches per request'),description:t('How many times DeepSeek may search the web while answering one message.')};
-    case 'web-search-deepseek/baseURL':return {label:t('Web search endpoint'),description:t('Where web searches are sent. Empty: the default DeepSeek endpoint.')};
+    case 'web-search-deepseek/maxUses':return {label:t('Web searches per request'),description:t('How many times Kyro may search the web while answering one message.')};
+    case 'web-search-deepseek/baseURL':return {label:t('Web search endpoint'),description:t('Where web searches are sent. Empty: the default Kyro endpoint.')};
     default:return {label:key,description:''};
   }
 }
@@ -357,7 +357,7 @@ function SettingsContent({ presence, config, model, effort, permission, boot, bu
   const booleanRow=(id,label,description,{indent=false,checked=!!shownValue(id,config[id]),disabled=false}={})=>({...row(id,label,description,<SettingSwitch label={label} checked={checked} disabled={disabled} onChange={value=>save(id,value)}/>),indent});
   // c71860c77 Jr (:1455-1500) on the Code page only; unset reads as on (index.chunk-ChZ67Jhw.js tV).
   const awake=key=>keepAwakeEnabled(shownValue(key,config[key]));
-  const keepAwake=[booleanRow('keepAwake',t('Keep computer awake while DeepSeek works'),t('Prevent your computer from sleeping while a Code session is running, so long tasks can finish. Your display can still turn off. Closing the laptop lid will still put it to sleep.'),{checked:awake('keepAwake')}),...(awake('keepAwake')?[booleanRow('keepAwakeOnBattery',t('Keep awake on battery power'),'',{indent:true,checked:keepAwakeOnBatteryEnabled(shownValue('keepAwakeOnBattery',config.keepAwakeOnBattery))})]:[])];
+  const keepAwake=[booleanRow('keepAwake',t('Keep computer awake while Kyro works'),t('Prevent your computer from sleeping while a Code session is running, so long tasks can finish. Your display can still turn off. Closing the laptop lid will still put it to sleep.'),{checked:awake('keepAwake')}),...(awake('keepAwake')?[booleanRow('keepAwakeOnBattery',t('Keep awake on battery power'),'',{indent:true,checked:keepAwakeOnBatteryEnabled(shownValue('keepAwakeOnBattery',config.keepAwakeOnBattery))})]:[])];
   // c71860c77:2240-2275: per-type items, unset reads as Banners, no disabled item.
   const level=id=>notificationLevel(shownValue(id,config[id]));
   const levelRow=(id,label,description)=>row(id,label,description,<SourceSelect label={t('{setting} notification level',{setting:label})} value={level(id)} align="end" className="sselect-width-160" onChange={value=>save(id,value)} items={NOTIFICATION_LEVEL_ITEMS[id]}/>);
@@ -411,19 +411,19 @@ function SettingsContent({ presence, config, model, effort, permission, boot, bu
     {tab:'code',title:'Sessions',rows:[
       // c71860c77:2188-2212 YlYBASRBOt with DeepSeek substituted; the <link> to Anthropic's security page has no
       // DeepSeek counterpart, so the link element is dropped.
-      row('bypass',t('Allow bypass permissions mode'),<>{t('Bypass all permission checks and let DeepSeek work uninterrupted. This works well for workflows like fixing lint errors or generating boilerplate code. Letting DeepSeek run arbitrary commands is risky and can result in data loss, system corruption, or data exfiltration (e.g., via prompt injection attacks).')}{!bypass.allowed && !bypassChecking && <span className="ss-bypass-reason"> {t(bypass.reason)}</span>}</>,<SettingSwitch label={t('Allow bypass permissions mode')} checked={shownValue('allowBypassPermissions',config.allowBypassPermissions)===true} disabled={!config.allowBypassPermissions && (!boot?.connected || (!bypass.allowed && !bypassChecking))} onChange={value=>save('allowBypassPermissions',value,'bypass')}/>,t('Bypass all permission checks and let DeepSeek work uninterrupted.')),
+      row('bypass',t('Allow bypass permissions mode'),<>{t('Bypass all permission checks and let Kyro work uninterrupted. This works well for workflows like fixing lint errors or generating boilerplate code. Letting Kyro run arbitrary commands is risky and can result in data loss, system corruption, or data exfiltration (e.g., via prompt injection attacks).')}{!bypass.allowed && !bypassChecking && <span className="ss-bypass-reason"> {t(bypass.reason)}</span>}</>,<SettingSwitch label={t('Allow bypass permissions mode')} checked={shownValue('allowBypassPermissions',config.allowBypassPermissions)===true} disabled={!config.allowBypassPermissions && (!boot?.connected || (!bypass.allowed && !bypassChecking))} onChange={value=>save('allowBypassPermissions',value,'bypass')}/>,t('Bypass all permission checks and let Kyro work uninterrupted.')),
       // c71860c77:2180-2245: the Dynamic workflows switch comes straight after Bypass; OpenClaude Desktop's extra workflow rows
       // (source-settings-workflows.jsx: engine, keyword, size, Advanced) nest beneath it, indented, only while it is on.
       ...workflowSettingsGroup({config,boot,engine,shownValue,save,rowErrors,setRowErrors,models,advanced:workflowAdvanced,setAdvanced:setWorkflowAdvanced,desktopCall,cwd:customize?.cwd??config.cwd??null}).rows,
-      levelRow('permissionNotifications',t('Permission requests'),t('DeepSeek needs your approval to use a tool.')),
-      levelRow('questionNotifications',t('Questions'),t('DeepSeek is asking you to choose between options.')),
-      levelRow('completeNotifications',t('Task complete'),t('DeepSeek finished and is waiting for your input.')),
+      levelRow('permissionNotifications',t('Permission requests'),t('Kyro needs your approval to use a tool.')),
+      levelRow('questionNotifications',t('Questions'),t('Kyro is asking you to choose between options.')),
+      levelRow('completeNotifications',t('Task complete'),t('Kyro finished and is waiting for your input.')),
       row('notificationSound',t('Notification sound'),t('Played when an OS banner is shown.'),<SourceSelect label={t('Notification sound')} align="end" className="sselect-width-160" value={shownValue('notificationSound',config.notificationSound)||'system'} onChange={value=>save('notificationSound',value)} items={[{value:'system',label:t('System sound')},{value:'none',label:t('None')}]}/>),
-      booleanRow('drawAttention',t('Draw attention on notifications'),SETTINGS_PLATFORM==='darwin'?t('Bounce the Dock icon when DeepSeek needs your attention and the app isn’t focused.'):t('Flash the taskbar button when DeepSeek needs your attention and the app isn’t focused.'),{disabled:drawAttentionDisabled({permissionNotifications:level('permissionNotifications'),questionNotifications:level('questionNotifications')})}),
+      booleanRow('drawAttention',t('Draw attention on notifications'),SETTINGS_PLATFORM==='darwin'?t('Bounce the Dock icon when Kyro needs your attention and the app isn’t focused.'):t('Flash the taskbar button when Kyro needs your attention and the app isn’t focused.'),{disabled:drawAttentionDisabled({permissionNotifications:level('permissionNotifications'),questionNotifications:level('questionNotifications')})}),
       ...keepAwake,
       // c71860c77-DzP8HoeV cr (:877-899), right after keep-awake (:1201-1202): listed where the running core suggests a
       // next prompt (capabilities.promptSuggestion); main.jsx hides the composer suggestion when it is off.
-      ...(coreSupports(engine,'promptSuggestion')?[booleanRow('promptSuggestions',t('Prompt suggestions'),t('Show a suggested next prompt in the message box after DeepSeek replies. Suggestions add a little to your usage.'),{checked:promptSuggestionsEnabled(shownValue('promptSuggestions',config.promptSuggestions))})]:[]),
+      ...(coreSupports(engine,'promptSuggestion')?[booleanRow('promptSuggestions',t('Prompt suggestions'),t('Show a suggested next prompt in the message box after Kyro replies. Suggestions add a little to your usage.'),{checked:promptSuggestionsEnabled(shownValue('promptSuggestions',config.promptSuggestions))})]:[]),
       row('archiveInactiveDays',t('Archive inactive sessions'),t('Automatically archive local sessions after a period of no activity. Sessions that are running or have background work are never archived, and a worktree with uncommitted changes is kept on disk.'),<SourceSelect label={t('Archive inactive sessions')} align="end" className="sselect-width-160" value={shownValue('archiveInactiveDays',config.archiveInactiveDays)||0} onChange={value=>save('archiveInactiveDays',Number(value))} items={[0,1,2,7,14,30].map(d=>({value:d,label:d?tn(d,'{count} day','{count} days'):t('Never')}))}/>),
       // c71860c77:2376-2398 g: the custom choice goes through the folder picker; only the saved location shows.
       // settings-01 (2.42304.0 cd19fedd2 worktreeLocation P0gQiUc0+j): "…on this computer." The SSH variant (c71860c77
@@ -443,20 +443,20 @@ function SettingsContent({ presence, config, model, effort, permission, boot, bu
     // built-in-browser copy MoAjWUV0jP, as the shared jar is one browser for every session and Cowork).
     // Allowed sites (cdc95db1a m) is B39.
     {tab:'code',title:'Browser',rows:[
-      booleanRow('agentPreview',t('Browser tools'),t('DeepSeek can run your dev server in Preview and check its changes. Outside sites ask first.'),{checked:browserTools}),
+      booleanRow('agentPreview',t('Browser tools'),t('Kyro can run your dev server in Preview and check its changes. Outside sites ask first.'),{checked:browserTools}),
       ...(browserTools?[
         row('previewLinks',t('Open links in built-in browser'),t('Links open in the built-in browser instead of your default browser.'),<SettingSwitch label={t('Open links in built-in browser')} checked={linksInPreview} onChange={value=>previewLinksStore.set(value)}/>),
         row('previewStorage',t('Keep cookies'),t('Browser tabs keep cookies and logins across restarts in one saved browser shared by every session and Cowork. Per session gives each Code session its own copy instead, so sessions never see each other’s logins.'),
           <SourceSelect label={t('Keep cookies')} align="end" value={shownValue('previewStorage',previewStorage)} items={PREVIEW_STORAGE_ITEMS}
             onChange={value=>{if(PREVIEW_STORAGE_ITEMS.some(item=>item.value===value))commit('previewStorage',{previewStorage:value},async()=>{const next=await desktopCall('preview-storage',{mode:value});setPreviewStorage(previewStorageChoice(next?.previewStorage,value!=='none'));});}}/>),
-        row('previewAllowedSites',t('Allowed sites'),t('Sites where DeepSeek can use its Browser tools without a permission prompt.'),
+        row('previewAllowedSites',t('Allowed sites'),t('Sites where Kyro can use its Browser tools without a permission prompt.'),
           <SourceSettingsButton variant="secondary" size="sm" onClick={()=>setAllowedSites(true)}>{t('Manage')}</SourceSettingsButton>),
       ]:[]),
     ]},
     // R4i-mcp MC1: the visualize group (agent-tools/visualize.mjs, config.agentVisualize; unset reads as on, D35). The
     // official row is claude.ai Settings › Capabilities › Visuals › Inline visualizations (c71860c77 ze, behind
     // claudeai_mcp_apps_visualize); Code has none, as its visualize server is the main process's GrowthBook 3444158716.
-    {tab:'code',title:'Visuals',rows:[booleanRow('agentVisualize',t('Inline visualizations'),t('Allow DeepSeek to generate interactive visualizations, charts, and diagrams directly in the conversation.'),{checked:shownValue('agentVisualize',config.agentVisualize)!==false})]},
+    {tab:'code',title:'Visuals',rows:[booleanRow('agentVisualize',t('Inline visualizations'),t('Allow Kyro to generate interactive visualizations, charts, and diagrams directly in the conversation.'),{checked:shownValue('agentVisualize',config.agentVisualize)!==false})]},
     {tab:'code',title:'Model and permissions',rows:[
       // Disabled only where the original disables: the model and effort pickers while a turn is busy.
       row('model',t('Model'),t('Used for your next message.'),<SourceSelect label={t('Default model')} value={shownValue('model',model)} disabled={busy||!boot?.connected} items={models.filter(m=>m.hidden!==true||m.model===shownValue('model',model)).map(m=>({value:m.model,label:m.displayName||m.model}))} onChange={value=>{const next=models.find(m=>m.model===value);if(next)commit('model',{model:next.model,effort:next.defaultReasoningEffort});}}/>),
@@ -509,7 +509,7 @@ function SettingsContent({ presence, config, model, effort, permission, boot, bu
           onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur();}}/>;
       return row(id,label,description,control);
     })}]:[]),
-    ...(harnessSettings?.settings?.length?[{tab:'advanced',title:'DeepSeek settings',rows:harnessSettings.settings.map(setting=>{
+    ...(harnessSettings?.settings?.length?[{tab:'advanced',title:'Kyro settings',rows:harnessSettings.settings.map(setting=>{
       const {label,description,scale=1,suffix=''}=harnessSettingCopy(setting),id=`dsh-${setting.ns}-${setting.key}`;
       const shown=value=>value===null||value===undefined?'':setting.type==='integer'?String(Math.round(value/scale*100)/100):String(value);
       const control=<span className="ss-dsh-setting">
@@ -573,10 +573,10 @@ function SettingsContent({ presence, config, model, effort, permission, boot, bu
     // CODE_DESKTOP_SHARE_*): off unless the user turns them on, as the official app's switch allows. A change restarts
     // the core so the next request follows it.
     ...(coreSupports(engine,'harnessProfile')?[{tab:'code',title:'Privacy',rows:[
-      row('deepseekSessionLog',t('Share session logs with DeepSeek'),t('With the official API, each request also uploads this session’s log (prompts, files read, output, folder) and plugin list. Restarts the core.'),
-        <SettingSwitch label={t('Share session logs with DeepSeek')} checked={shownValue('deepseekSessionLog',config.deepseekSessionLog)===true} disabled={busy} onChange={value=>commit('deepseekSessionLog',{deepseekSessionLog:value},async()=>{await onSave({deepseekSessionLog:value});customize?.onRestartCore?.();})}/>),
-      row('deepseekFeedbackSharing',t('Share feedback with DeepSeek'),t('/feedback uploads this session to DeepSeek with an anonymous ID. Off keeps it local. Restarts the core.'),
-        <SettingSwitch label={t('Share feedback with DeepSeek')} checked={shownValue('deepseekFeedbackSharing',config.deepseekFeedbackSharing)===true} disabled={busy} onChange={value=>commit('deepseekFeedbackSharing',{deepseekFeedbackSharing:value},async()=>{await onSave({deepseekFeedbackSharing:value});customize?.onRestartCore?.();})}/>),
+      row('deepseekSessionLog',t('Share session logs with Kyro'),t('With the official API, each request also uploads this session’s log (prompts, files read, output, folder) and plugin list. Restarts the core.'),
+        <SettingSwitch label={t('Share session logs with Kyro')} checked={shownValue('deepseekSessionLog',config.deepseekSessionLog)===true} disabled={busy} onChange={value=>commit('deepseekSessionLog',{deepseekSessionLog:value},async()=>{await onSave({deepseekSessionLog:value});customize?.onRestartCore?.();})}/>),
+      row('deepseekFeedbackSharing',t('Share feedback with Kyro'),t('/feedback uploads this session to Kyro with an anonymous ID. Off keeps it local. Restarts the core.'),
+        <SettingSwitch label={t('Share feedback with Kyro')} checked={shownValue('deepseekFeedbackSharing',config.deepseekFeedbackSharing)===true} disabled={busy} onChange={value=>commit('deepseekFeedbackSharing',{deepseekFeedbackSharing:value},async()=>{await onSave({deepseekFeedbackSharing:value});customize?.onRestartCore?.();})}/>),
     ]}]:[]),
     // c71860c77-C_7Gqn1u Qn (:3708-3712): the page's group is 'System' (id general-desktop).
     // c71860c77-B72Ova_w It: version (wt renders nothing until the version is known), Run on startup, Menu bar,

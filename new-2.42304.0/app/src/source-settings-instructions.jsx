@@ -248,7 +248,7 @@ export function SourceInstructionsSettings({ config = {}, boot = null, engine, d
   return <div className="ins-page" data-engine={coreForEngine(typeof engine === 'string' ? engine : engine?.engine).id}>
     <SettingsGroup title={t('Global instructions')} rows={globalRows} rowErrors={rowErrors} />
     <SettingsGroup title={t('Project instructions')} rows={projectRows} rowErrors={rowErrors} />
-    {coreFiles.length > 0 && <SettingsGroup title={filesCore ? t('Files {core} reads', { core: filesCore }) : t('Files DeepSeek reads')} rowErrors={rowErrors} rows={coreFiles.map((file) => settingRow(`instructions-core-${file.path}`,
+    {coreFiles.length > 0 && <SettingsGroup title={filesCore ? t('Files {core} reads', { core: filesCore }) : t('Files Kyro reads')} rowErrors={rowErrors} rows={coreFiles.map((file) => settingRow(`instructions-core-${file.path}`,
       // Qwen's rule files (rule: true; paths: the globs that load it, null = always) and its personal QWEN.local.md
       // (local: true, kept out of the project's shared files) say what they are.
       file.rule ? t('Rule {file}', { file: baseName(file.path) }) : file.local ? t('Personal {file}', { file: baseName(file.path) })
@@ -257,7 +257,7 @@ export function SourceInstructionsSettings({ config = {}, boot = null, engine, d
       <><span className="ss-path" title={file.path}>{homePath(file.path)}</span>
         {file.rule && Array.isArray(file.paths) && file.paths.length > 0 && <span>{t('Applies to {paths}', { paths: file.paths.slice(0, 6).join(', ') + (file.paths.length > 6 ? ', …' : '') })}</span>}
         {file.local && <span>{t('Only on this computer: not shared with the project')}</span>}
-        {file.scope === 'global' && !(file.rule && Array.isArray(file.paths) && file.paths.length) && <span>{filesCore ? t('For every {core} session', { core: filesCore }) : t('For every DeepSeek session')}</span>}</>,
+        {file.scope === 'global' && !(file.rule && Array.isArray(file.paths) && file.paths.length) && <span>{filesCore ? t('For every {core} session', { core: filesCore }) : t('For every Kyro session')}</span>}</>,
       <span className="ins-file-actions">
         <span className="ss-control-status">{file.exists ? sizeLabel(file.bytes) : t('Not created')}</span>
         {file.exists

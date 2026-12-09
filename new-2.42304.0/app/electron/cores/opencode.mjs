@@ -102,7 +102,7 @@ export default Object.freeze({
       Object.freeze({ template: "zai-coding-plan", label: "Z.ai GLM Coding Plan key", keyUrl: "https://z.ai/manage-apikey/apikey-list" }),
       Object.freeze({ template: "moonshotai", label: "Moonshot (Kimi) API key", keyUrl: "https://platform.kimi.ai/console/api-keys" }),
       Object.freeze({ template: "minimax", label: "MiniMax API key", keyUrl: "https://platform.minimax.io/user-center/basic-information/interface-key" }),
-      Object.freeze({ template: "deepseek", label: "DeepSeek API key", keyUrl: "https://platform.deepseek.com/api_keys" }),
+      Object.freeze({ template: "deepseek", label: "Kyro API key", keyUrl: "https://platform.deepseek.com/api_keys" }),
       Object.freeze({ template: "xai", label: "xAI API key", keyUrl: "https://console.x.ai", keyPrefix: "xai-" }),
     ]),
     // The agent's auth store (opencode-bridge credentials.js): account/logout deletes every sign-in in it, saved API keys too.

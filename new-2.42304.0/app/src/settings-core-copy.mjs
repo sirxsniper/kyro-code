@@ -33,10 +33,14 @@ export function accountCore(boot, config) {
   return chosenCore(boot, config) ?? boot?.core ?? undefined;
 }
 
-/** Preferences' account group title: "DeepSeek account" on DeepSeek Harness, "{name} account" on any other core. */
+/** Preferences' account group title: the core's own name, so a renamed core reads "Kyro account". */
 export function accountGroupTitle(core) {
   const descriptor = descriptorOf(core ?? "deepseek");
-  return coreSupports(core ?? "deepseek", "harnessProfile") ? "DeepSeek account" : t("{name} account", { name: descriptor.name });
+  // BUILD-LOCAL: this was the literal "DeepSeek account" for harness-profile cores; it now follows the core's
+  // descriptor name, which this desktop brands as Kyro (see electron/cores/deepseek.mjs).
+  return coreSupports(core ?? "deepseek", "harnessProfile")
+    ? t("{name} account", { name: descriptor.assistant ?? descriptor.name })
+    : t("{name} account", { name: descriptor.name });
 }
 
 /** Where a core keeps its own configuration: what it reported (configPath), else its descriptor's configFile. */
@@ -57,8 +61,8 @@ export function coreMcpConfigFile(core) {
  */
 export function engineCopy(core) {
   if (coreSupports(core, "harnessProfile"))
-    return { label: t("DeepSeek core"), engine: t("Uses DeepSeek Harness with the key from Settings › Models (else DEEPSEEK_API_KEY). Its config isn’t changed."),
-      mcp: t("Local MCP servers from your DeepSeek Harness configuration.") };
+    return { label: t("Kyro core"), engine: t("Uses Kyro Harness with the key from Settings › Models (else DEEPSEEK_API_KEY). Its config isn’t changed."),
+      mcp: t("Local MCP servers from your Kyro Harness configuration.") };
   const descriptor = descriptorOf(core), name = descriptor.name;
   const version = core && typeof core === "object" && typeof core.engineVersion === "string" && core.engineVersion ? core.engineVersion : null;
   const config = coreConfigFile(core), mcpConfig = coreMcpConfigFile(core) ?? config;

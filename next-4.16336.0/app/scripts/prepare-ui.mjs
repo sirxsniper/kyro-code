@@ -8,8 +8,10 @@ import { parseAst } from "rolldown/parseAst";
 import {prepareStyleCompatibility} from "./prepare-style-compatibility.mjs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import './build-workflow-parser.mjs';
-import './build-workflow-schema.mjs';
+// BUILD-LOCAL: the two generators this line pair ran (build-workflow-parser.mjs, build-workflow-schema.mjs)
+// rebuild third-party/codex-workflows-runner from vendor/deepseek-harness, a source tree the repository does
+// not publish (.gitignore: vendor/). Their committed outputs are already in third-party/, so this local
+// Windows build skips the rebuild; restore these imports when vendor/ is available.
 // Generators added during the 2.42304.0 migration each ship a `verify-gen-<area>.mjs` that runs the generator's
 // `--check`; discovering them here keeps parallel migration lanes from editing this file. Each one runs in its own
 // process: every generator parses multi-megabyte minified chunks, and importing them all into this process kept those

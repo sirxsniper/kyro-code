@@ -6,7 +6,7 @@ import { normalizePersona, PERSONA_DEFAULT } from '../electron/prefs/persona.mjs
 import { greetingName, greetingText } from './home-model.mjs';
 import { getAssistantName, subscribeAssistantName } from '../electron/i18n/index.mjs';
 
-export const DEFAULT_ASSISTANT_NAME = 'DeepSeek';
+export const DEFAULT_ASSISTANT_NAME = 'Kyro';
 let persona = PERSONA_DEFAULT;
 let snapshot = persona;
 const listeners = new Set();

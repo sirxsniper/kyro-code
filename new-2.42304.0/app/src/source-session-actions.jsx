@@ -51,7 +51,7 @@ export function KeyboardShortcutsDialog({ fastMode = false, sideChat = false, re
 // 'noEdits'; any other core reviews with the session's own permission mode, and the dialog says so.
 export function reviewNote(core, permission) {
   const readOnly = coreCapabilities(core).reviewReadOnly;
-  if (readOnly === true || readOnly === 'sandbox') return t("DeepSeek reviews in a read-only sandbox without approval prompts. You can stop the review from this conversation.");
+  if (readOnly === true || readOnly === 'sandbox') return t("Kyro reviews in a read-only sandbox without approval prompts. You can stop the review from this conversation.");
   if (readOnly === 'noEdits') return t("{core} reviews in read-only mode: it can read your files but can’t change them. You can stop the review from this conversation.", { core: getAssistantName() });
   return t("{core} reviews with this session’s permission mode ({mode}). You can stop the review from this conversation.", { core: getAssistantName(), mode: permissionLabel(permission) });
 }
@@ -124,7 +124,7 @@ export function SessionStatusDialog({ session, model, effort, efforts=null, serv
   const Frame=inline?InlineStatusFrame:ActionDialog;
   return <Frame title={t("Session status")} onClose={onClose}>
     <dl className="session-status-details">
-      <dt>{t('Connection')}</dt><dd>{connected?t('Connected to local DeepSeek'):t('Disconnected')}</dd>
+      <dt>{t('Connection')}</dt><dd>{connected?t('Connected to local Kyro'):t('Disconnected')}</dd>
       <dt>{t('Account')}</dt><dd>{currentAccount?.type==='chatgpt' ? [currentAccount.email,planLabel(currentAccount.planType)].filter(Boolean).join(' · ') || accountName
         : currentAccount?.type==='apiKey' ? t('API key')
         // Codex's managed Bedrock login (AmazonBedrock account; tui status/card.rs: limits are managed by AWS).
@@ -134,11 +134,11 @@ export function SessionStatusDialog({ session, model, effort, efforts=null, serv
       <dt>{t('Session')}</dt><dd>{session?.name || session?.preview || (session?t('Untitled session'):t('New session'))}{session && <small>{session.id}{' '}
         <button type="button" className="session-status-copy" data-copy-session-id="" onClick={()=>void copy('id',session.id)}>{copied==='id'?t('Copied'):t('Copy session ID')}</button></small>}</dd>
       {core?.name && <><dt>{t('Core')}</dt><dd>{core.name}{core.version?` · ${core.version}`:''}{appVersion?<small>{t('OpenClaude Desktop {version}',{version:appVersion})}</small>:null}</dd></>}
-      <dt>{t('Task state')}</dt><dd>{session?.archived?t('Archived'):!connected?t('Unknown while disconnected'):operation?.phase==='unknown'?t('Awaiting DeepSeek confirmation'):running?t('Running'):operation?.phase==='starting'?t('Starting'):t('Idle')}</dd>
+      <dt>{t('Task state')}</dt><dd>{session?.archived?t('Archived'):!connected?t('Unknown while disconnected'):operation?.phase==='unknown'?t('Awaiting Kyro confirmation'):running?t('Running'):operation?.phase==='starting'?t('Starting'):t('Idle')}</dd>
       <dt>{t('Next message model')}</dt><dd>{model || t('Unavailable')}{/* The effort menu's own translated level name (effortName: High, Extra high, Thinking on…), never the raw id. */}
         {effort ? ` · ${t('Effort: {name}', { name: effortName(effort, efforts) })}` : ''}</dd>
       <dt>{t("Next message speed")}</dt><dd>{serviceTier || t("Standard")}</dd>
-      <dt>{t('Next message permissions')}</dt><dd>{permission==='bypass'?t('Bypass · full access without approval'):permission==='plan'?t('Plan · read-only'):permission==='ask'?t('Manual · every change requires approval'):permission==='acceptEdits'?t('Accept edits · file edits apply without approval'):t('Auto · DeepSeek requests approval when needed')}</dd>
+      <dt>{t('Next message permissions')}</dt><dd>{permission==='bypass'?t('Bypass · full access without approval'):permission==='plan'?t('Plan · read-only'):permission==='ask'?t('Manual · every change requires approval'):permission==='acceptEdits'?t('Accept edits · file edits apply without approval'):t('Auto · Kyro requests approval when needed')}</dd>
       <dt>{t('Workspace')}</dt><dd>{cwd || t('Unavailable')}</dd>
       {/* port-v02 (0.3 /status session meta, session-info-rows-model.mjs): started, worktree origin, additional folders, fork, scheduled task. */}
       {(Array.isArray(infoRows)?infoRows:[]).map(row=><React.Fragment key={row.key}><dt>{row.label}</dt><dd data-session-info={row.key} style={{whiteSpace:'pre-line'}}>{row.value}{row.detail?<small>{row.detail}</small>:null}</dd></React.Fragment>)}
@@ -154,7 +154,7 @@ export function SessionStatusDialog({ session, model, effort, efforts=null, serv
       {!loading&&extra?.resetCredits&&<p className="session-limit-resets">{extra.resetCredits.available>0?tn(extra.resetCredits.available,'You have {count} usage limit reset available. Use it from Usage.','You have {count} usage limit resets available. Use one from Usage.'):t('No usage limit resets available.')}</p>}
       {remote?.error&&<p role="alert" className="session-action-error">{remote.error}</p>}
     </section>}
-    <footer><span className="session-action-hint">{Number.isFinite(usage?.last?.totalTokens)?'':t("Context appears after DeepSeek reports usage.")}</span>
+    <footer><span className="session-action-hint">{Number.isFinite(usage?.last?.totalTokens)?'':t("Context appears after Kyro reports usage.")}</span>
       {/* The two actions sit together at the end; the hint (empty once usage is known) keeps the start. */}
       <span className="session-status-actions"><button type="button" data-copy-session-info="" onClick={()=>void copy('info',sessionInfoText({session,model,effort,permission,cwd,core,appVersion}))}>{copied==='info'?t('Copied'):t('Copy session info')}</button>
       <button type="button" data-autofocus disabled={loading||!connected} onClick={()=>setRevision(x=>x+1)}>{t("Refresh")}</button></span></footer>
@@ -166,8 +166,8 @@ function InlineStatusFrame({title,onClose,children}) {return <section className=
 // the session so far to DeepSeek's collector (dsh-session-telemetry-otel FEEDBACK_ONLY), so the user confirms what goes.
 export function FeedbackShareDialog({ text, onConfirm, onClose, ...dialog }) {
   const [busy,setBusy]=useState(false);
-  return <ActionDialog {...dialog} alert size="sm" title={t("Share feedback with DeepSeek?")} showClose={false} onClose={()=>!busy&&onClose()}>
-    <p>{t("Your feedback and this session so far are uploaded to DeepSeek: your prompts, file contents the agent read, command output and the working folder, with an anonymous ID.")}</p>
+  return <ActionDialog {...dialog} alert size="sm" title={t("Share feedback with Kyro?")} showClose={false} onClose={()=>!busy&&onClose()}>
+    <p>{t("Your feedback and this session so far are uploaded to Kyro: your prompts, file contents the agent read, command output and the working folder, with an anonymous ID.")}</p>
     {text && <blockquote className="feedback-share-text">{text}</blockquote>}
     <SourceDialogFooter><SourceSettingsButton data-autofocus disabled={busy} onClick={onClose}>{t("Cancel")}</SourceSettingsButton>
       <SourceSettingsButton variant="primary" busy={busy} onClick={async()=>{setBusy(true);try{await onConfirm();}finally{setBusy(false);}}}>{t("Share feedback")}</SourceSettingsButton></SourceDialogFooter>

@@ -26,7 +26,7 @@ function editConfigTarget(serverInfo) {
   if (typeof serverInfo?.mcpConfigPath === 'string' && serverInfo.mcpConfigPath) return serverInfo.mcpConfigPath;
   if (typeof serverInfo?.configPath === 'string' && serverInfo.configPath) return serverInfo.configPath;
   const home = serverInfo?.codexHome;
-  if (typeof home !== 'string' || !home) throw new Error('DeepSeek Harness configuration location is unavailable.');
+  if (typeof home !== 'string' || !home) throw new Error('Kyro Harness configuration location is unavailable.');
   return path.join(home, 'config.toml');
 }
 
@@ -134,7 +134,7 @@ async function measure(root, { io, limit, skip, bucket }) {
 // sessionStore (the running core's descriptor): where that core keeps a session instead of sessions/**; a core that
 // keeps every session in one database (database) can't be split per session, so its history is reported unmeasured
 // and the database is an outside kind that includes these sessions.
-async function storageReport({ userData, dshHome, codexHome, coreRoot, coreName = 'DeepSeek Harness', threadIds = [], worktreeDirs = [],
+async function storageReport({ userData, dshHome, codexHome, coreRoot, coreName = 'Kyro Harness', threadIds = [], worktreeDirs = [],
   logs = [], limit = 100000, io = fs, now = Date.now, sessionStore = null, userHome = null }) {
   const home = dshHome ?? codexHome, ids = [...new Set(threadIds.filter(id => typeof id === 'string' && id))];
   const segments = new Set(ids.map(sessionSegment));

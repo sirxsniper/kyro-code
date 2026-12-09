@@ -27,7 +27,7 @@ const DEEPSEEK_BILLING_CODES = ["QUOTA", "ACCOUNT_QUOTA"];
 export const BILLING_DETAILS = "BILLING";
 const DEEPSEEK_AUTH_CODES = ["AUTH", "INVALID_CREDENTIAL", "MISSING_CREDENTIAL"];
 // The key lives in Settings › Models (API connection); the card's 'Open settings' goes there (settingsPage).
-export const DEEPSEEK_AUTH_HINT = t("Check your DeepSeek API key in Settings › Models.");
+export const DEEPSEEK_AUTH_HINT = t("Check your Kyro API key in Settings › Models.");
 // Where a DeepSeek balance is topped up: the Platform's usage page (usage-cost-model DEEPSEEK_USAGE_URL).
 export const DEEPSEEK_PLATFORM_URL = "https://platform.deepseek.com/usage";
 
@@ -107,11 +107,11 @@ const TABLE = Object.freeze({
   // Source billing (shared-18 _r.billing, c1298 X.billing "Add credits or
   // update billing to continue."): the hint names the DeepSeek balance, the
   // only billing a DeepSeek failure can mean.
-  billing: { headline: t("Billing issue"), hint: t("Add credits to your DeepSeek balance to continue."), retryHelps: false },
+  billing: { headline: t("Billing issue"), hint: t("Add credits to your Kyro balance to continue."), retryHelps: false },
   // Z.output_token_limit (shared-18 _r.outputTokenLimit, c1298 X.outputTokenLimit
   // "Ask Claude to continue, …"): the hint names DeepSeek.
   output_token_limit: { headline: t("Response exceeded the output limit"),
-    get hint() { return t("Ask DeepSeek to continue, or break the task into smaller steps."); }, retryHelps: true },
+    get hint() { return t("Ask Kyro to continue, or break the task into smaller steps."); }, retryHelps: true },
   permission: { headline: t("Access denied"), hint: t("You don’t have access to this resource — check your permissions."), retryHelps: false },
   request_too_large: { headline: t("Request is too large"), hint: t("An attachment is too large. Start a new session to continue."),
     rewindHint: t("An attachment is too large. Rewind to remove it, then send your message again."), retryHelps: false },
@@ -279,7 +279,7 @@ export function retryShortLabel(info) {
 
 export function normalizeTurnError(error) {
   if (!error || typeof error !== "object") return null;
-  const message = typeof error.message === "string" && error.message ? error.message : t("DeepSeek reported an error.");
+  const message = typeof error.message === "string" && error.message ? error.message : t("Kyro reported an error.");
   return {
     message,
     codexErrorInfo: error.codexErrorInfo ?? null,

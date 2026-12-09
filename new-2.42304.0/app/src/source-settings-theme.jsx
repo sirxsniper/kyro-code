@@ -239,6 +239,6 @@ function ThemePreviewCard() {
       <span className="ss-theme-custom-link">{t('A link in the text')}</span>
     </div>
     <pre className="ss-theme-custom-code"><code>{'function greet(name) {\n  return `Hello, ${name}!`;\n}'}</code></pre>
-    <div className="ss-theme-custom-composer">{t('Ask DeepSeek to build, fix or explain…')}</div>
+    <div className="ss-theme-custom-composer">{t('Ask Kyro to build, fix or explain…')}</div>
   </div>;
 }

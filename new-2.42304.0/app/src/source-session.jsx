@@ -152,7 +152,7 @@ import { formatTokenCount } from "./usage-cost-model.mjs";
 // Source chain and deliberate Codex adaptations: analysis/source-session-batch1.md.
 const desktopCall = (action, params) =>
   window.desktop?.call(action, params) ??
-  Promise.reject(new Error(t("Open OpenClaude Desktop to connect to DeepSeek.")));
+  Promise.reject(new Error(t("Open OpenClaude Desktop to connect to Kyro.")));
 const basename = (path = "") =>
   path.split(/[\\/]/).filter(Boolean).at(-1) || t("Files");
 const textOf = (value) =>

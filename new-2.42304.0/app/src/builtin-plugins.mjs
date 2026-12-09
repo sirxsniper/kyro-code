@@ -22,7 +22,7 @@ export const BUILTIN_PLUGINS = Object.freeze([
     author: "YuJunZhiXue",
     spec: "https://github.com/YuJunZhiXue/dsh-purge",
     repository: "https://github.com/YuJunZhiXue/dsh-purge",
-    description: "Cybersecurity red-team plugin for DeepSeek Harness: clean host policy and a built-in drill console, with a prompt per model.",
+    description: "Cybersecurity red-team plugin for Kyro Harness: clean host policy and a built-in drill console, with a prompt per model.",
   }),
 ]);
 

@@ -97,7 +97,7 @@ function TableDialog({ store, state }) {
       if (focused && focused !== doc.body && !root.current?.contains(focused)) return;
       if (previous?.isConnected && !previous.closest('[inert]')) previous.focus({ preventScroll: true });
       else {
-        const composer = doc.querySelector(`[aria-label="Message DeepSeek"], [aria-label="${t('Message DeepSeek')}"]`);
+        const composer = doc.querySelector(`[aria-label="Message Kyro"], [aria-label="${t('Message Kyro')}"]`);
         if (composer && !composer.closest('[inert]')) composer.focus({ preventScroll: true });
       }
     };

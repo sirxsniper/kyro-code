@@ -234,7 +234,7 @@ export function customizeCore(core) {
   // OpenClaude Desktop's own overlay beside the agent's config: what the core reports writing is not the user's file.
   const configOverlay = !!configPath && !!userConfigFile && !sameConfigFile(configPath, userConfigFile);
   const configFile = configOverlay ? configPath
-    : userConfigFile || configPath || (deepseek ? t("the DeepSeek core profile") : t("the {core} configuration", { core: name }));
+    : userConfigFile || configPath || (deepseek ? t("the Kyro core profile") : t("the {core} configuration", { core: name }));
   // A native core is the agent's own CLI app-server, so its config is the CLI's too.
   const native = descriptor.kind === "native";
   return {
@@ -666,7 +666,7 @@ export function pluginRows(response, skills = []) {
 // window provides, e.g. Schedule) and notSupported (Agent Team, Auto review).
 export function pluginUnavailableReason(code) {
   if (code === "noBrowser") return t("Browser control isn’t available in OpenClaude Desktop yet, so this plugin can’t open or drive pages here.");
-  if (code === "needsHost") return t("This plugin needs the DeepSeek app’s own window and can’t run in OpenClaude Desktop.");
+  if (code === "needsHost") return t("This plugin needs the Kyro app’s own window and can’t run in OpenClaude Desktop.");
   if (code === "notSupported") return t("OpenClaude Desktop can’t show or run what this plugin adds yet, so it stays off here.");
   return null;
 }
@@ -811,11 +811,11 @@ const INSTALL_FAILURES = {
   integrity: t("The downloaded package failed its integrity check."),
 };
 const MANAGEMENT_ERRORS = {
-  "not-bundle": t("This package is not a DeepSeek Harness plugin."),
+  "not-bundle": t("This package is not a Kyro Harness plugin."),
   "not-removable": t("This plugin is part of OpenClaude Desktop and cannot be removed."),
   "management-required": t("OpenClaude Desktop needs this plugin."),
   "invalid-spec": t("Enter a package name, absolute path, git URL or tarball URL."),
-  "incompatible-version": t("This plugin does not support this DeepSeek Harness version."),
+  "incompatible-version": t("This plugin does not support this Kyro Harness version."),
   "bundle-in-use": t("This plugin is in use and cannot be removed now."),
 };
 

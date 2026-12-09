@@ -15,8 +15,8 @@
 import { t } from "../electron/i18n/index.mjs";
 
 export const SLEEP_NOTICE_MESSAGES = Object.freeze({
-  interrupted: { original: "Claude was interrupted when your computer went to sleep.", defaultMessage: "DeepSeek was interrupted when your computer went to sleep.", id: "+TneKPpk2j" },
-  noProgressSince: { original: "Claude was working on this when your computer went to sleep at {time} and hasn’t made progress since it woke up.", defaultMessage: "DeepSeek was working on this when your computer went to sleep at {time} and hasn’t made progress since it woke up.", id: "c65akfV5QK" },
+  interrupted: { original: "Claude was interrupted when your computer went to sleep.", defaultMessage: "Kyro was interrupted when your computer went to sleep.", id: "+TneKPpk2j" },
+  noProgressSince: { original: "Claude was working on this when your computer went to sleep at {time} and hasn’t made progress since it woke up.", defaultMessage: "Kyro was working on this when your computer went to sleep at {time} and hasn’t made progress since it woke up.", id: "c65akfV5QK" },
   continueLocally: { defaultMessage: "Continue", id: "acrOozm08x" },
   continuing: { defaultMessage: "Continuing…", id: "86Xy/2TTz8" },
   // c73f45bc3 l_.afterSleep (retry-nudge-messages): the message Continue sends.

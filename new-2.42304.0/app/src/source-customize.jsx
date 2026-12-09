@@ -489,7 +489,7 @@ function SkillDetail({ skill, author, file, toggling, toggleError, onToggle, onB
             </SourceTooltip>
             {/* wt: Switch size sm, aria-label "Enable skill", no visible label,
                 only when the skill can be toggled (cfaabd194 `Ce && Switch`): the
-                DeepSeek core has no per-skill switch, and a row the core cannot
+                Kyro core has no per-skill switch, and a row the core cannot
                 switch (a bridge's slash command) gets none either. */}
             {copy.skillToggle && skill.toggleable !== false && <Switch label={toggleLabel} size="sm" checked={skill.enabled} disabled={toggling} onChange={(value) => onToggle(skill, value)} />}
             {/* ct: ghost icon-only DotsVertical (size sm outside pageLayout) whose
@@ -1384,8 +1384,8 @@ function ConnectorsPage({ store, threadId, cwd, onOpenExternal, call, onNavigate
       : <Button variant="secondary" disabled={!!busy || !onEditConfig} onClick={editConfig}>{t("Edit config")}</Button>} />;
   const harnessBits = harnessAdd ? <>
     {harnessRestart && <div className="cz-plugin-restart" role="status" data-connector-restart="">
-      <span>{t("The connector starts after DeepSeek restarts. Restarting stops sessions that are running.")}</span>
-      {onRestartCore && <Button size="sm" variant="secondary" onClick={async () => { await onRestartCore(); setHarnessRestart(false); }}>{t("Restart DeepSeek")}</Button>}
+      <span>{t("The connector starts after Kyro restarts. Restarting stops sessions that are running.")}</span>
+      {onRestartCore && <Button size="sm" variant="secondary" onClick={async () => { await onRestartCore(); setHarnessRestart(false); }}>{t("Restart Kyro")}</Button>}
     </div>}
     {harnessAdding && <AddServerDialog onClose={() => setHarnessAdding(false)} onAdd={async (params) => { await onHarnessCall({ op: "mcp-add", ...params }); setHarnessRestart(true); }} />}
   </> : null;
@@ -1739,8 +1739,8 @@ export function PluginDetail({ plugin, detail, error, skills, view, onView, onBa
 export function PluginRestartBanner({ onRestartCore }) {
   const [busy, setBusy] = useState(false);
   return <div className="cz-plugin-restart" role="status" data-plugin-restart="">
-    <span>{t("Plugin changes apply after DeepSeek restarts. Restarting stops sessions that are running.")}</span>
-    {onRestartCore && <Button size="sm" variant="secondary" busy={busy} disabled={busy} onClick={async () => { setBusy(true); try { await onRestartCore(); } finally { setBusy(false); } }}>{t("Restart DeepSeek")}</Button>}
+    <span>{t("Plugin changes apply after Kyro restarts. Restarting stops sessions that are running.")}</span>
+    {onRestartCore && <Button size="sm" variant="secondary" busy={busy} disabled={busy} onClick={async () => { setBusy(true); try { await onRestartCore(); } finally { setBusy(false); } }}>{t("Restart Kyro")}</Button>}
   </div>;
 }
 
@@ -1786,7 +1786,7 @@ export function AddPluginForm({ store, install, onClose, copy = DEFAULT_COPY }) 
         <strong>{inspection.name}</strong>{inspection.version ? ` ${inspection.version}` : ""}{inspection.description ? ` — ${inspection.description}` : ""}</p>}
       {running && <p className="cz-muted" role="status">{checking ? t("Checking…") : pluginInstallStatus(install)}</p>}
       {install?.log && <SourceDisclosure label={t("Output")}><pre className="cz-plugin-log" tabIndex={0} aria-label={t("Install output")}>{install.log}</pre></SourceDisclosure>}
-      {outcome?.ok && <p className="cz-muted" role="status">{t(outcome.restartRequired ? "Installed {name}. Restart DeepSeek to load it." : "Installed {name}.", { name: outcome.bundle || install.spec })}</p>}
+      {outcome?.ok && <p className="cz-muted" role="status">{t(outcome.restartRequired ? "Installed {name}. Restart Kyro to load it." : "Installed {name}.", { name: outcome.bundle || install.spec })}</p>}
       {outcome && !outcome.ok && !outcome.cancelled && <p className="cz-error" role="alert">{outcome.message}</p>}
       {outcome?.cancelled && <p className="cz-muted" role="status">{outcome.message}</p>}
       {pending && <div className="cz-plugin-builds" data-plugin-pending-builds="">

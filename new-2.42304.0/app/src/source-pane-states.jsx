@@ -71,7 +71,7 @@ export function SourceChangesState({ state, uncommittedOnly = false, onRetry = n
 // EmptyState {icon Checklist, "No plan yet", body}. Honest local adaptation of
 // the body: Codex, not Claude, writes the plan (turn/plan/updated) while it works.
 export const PLAN_EMPTY_TITLE = t("No plan yet");
-export const planEmptyBody = () => t("DeepSeek writes the plan here as it works. Keep chatting.");
+export const planEmptyBody = () => t("Kyro writes the plan here as it works. Keep chatting.");
 export const PLAN_EMPTY_BODY = planEmptyBody();
 // Jh (2.31226.0 cccc2cf0a :1361-1410) before the empty state: while the session's history loads (Os isPending /
 // backfilling / reading earlier) div[role=status].animate-placeholder-reveal.h-full keyed by the session around
@@ -79,7 +79,7 @@ export const PLAN_EMPTY_BODY = planEmptyBody();
 // messages", body} with Hh: the Jm retry ("Loading earlier messages" while busy) that re-reads the session.
 export const PLAN_LOADING_TITLE = t("Loading…");
 export const PLAN_HISTORY_FAILED_TITLE = t("Couldn’t load earlier messages");
-export const planHistoryFailedBody = () => t("If DeepSeek wrote a plan earlier in this session, it can’t be shown here.");
+export const planHistoryFailedBody = () => t("If Kyro wrote a plan earlier in this session, it can’t be shown here.");
 export const PLAN_HISTORY_FAILED_BODY = planHistoryFailedBody();
 export const PLAN_HISTORY_RETRY_BUSY = t("Loading earlier messages");
 export function SourcePlanEmpty({ loading = false, failed = false, onRetry = null, sessionKey = null }) {

@@ -123,7 +123,7 @@ export function SourceTurnError({ error, turnId, variant = "card", onRetry, onCo
   const settings = view.settingsPage && onOpenSettings
     ? <SourceSettingsButton variant="secondary" size="sm" onClick={() => onOpenSettings(view.settingsPage)}>{t("Open settings")}</SourceSettingsButton> : null;
   const platform = view.platformUrl && onOpenLink
-    ? <SourceSettingsButton variant="secondary" size="sm" onClick={() => onOpenLink(view.platformUrl)}>{t("Open DeepSeek Platform")}</SourceSettingsButton> : null;
+    ? <SourceSettingsButton variant="secondary" size="sm" onClick={() => onOpenLink(view.platformUrl)}>{t("Open Kyro Platform")}</SourceSettingsButton> : null;
   // A safety refusal's links (Learn more, Apply for Daybreak / Trusted Access), and the session budget's config file.
   const links = view.links && onOpenLink ? view.links.map((link, index) =>
     <SourceSettingsButton key={link.url} variant={index === view.links.length - 1 ? "primary" : "secondary"} size="sm" onClick={() => onOpenLink(link.url)}>{link.label}</SourceSettingsButton>) : null;

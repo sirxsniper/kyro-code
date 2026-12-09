@@ -18,7 +18,7 @@ const FAMILIES = Object.freeze([
   { family: 'gpt', brand: 'openai', match: /^gpt-/, name: 'GPT', strip: /^gpt-/, joiner: '-', reasoning: true, older: /^gpt-(?:3|4)/, image: true, efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
   { family: 'openai-o', brand: 'openai', match: /^o\d(?:-|$)/, name: '', strip: /^/, reasoning: true, image: true },
   { family: 'gemini', brand: 'gemini', match: /^gemini-/, name: 'Gemini', strip: /^gemini-/, reasoning: true, older: /^gemini-(?:1|2\.0)/, image: true },
-  { family: 'deepseek', brand: 'deepseek', match: /^deepseek-/, name: 'DeepSeek', strip: /^deepseek-/, reasoning: true, older: /^deepseek-(?:chat|coder|v2|v3(?![.\d]))/, efforts: ['low', 'high', 'max'], image: /flash/ },
+  { family: 'deepseek', brand: 'deepseek', match: /^deepseek-/, name: 'Kyro', strip: /^deepseek-/, reasoning: true, older: /^deepseek-(?:chat|coder|v2|v3(?![.\d]))/, efforts: ['low', 'high', 'max'], image: /flash/ },
   // GLM's vision models (glm-4.5v, …-vision), and GLM-5.3-Flash/FlashX: natively multimodal, the first of GLM-5 (Z.ai docs).
   { family: 'glm', brand: 'zhipu', match: /^glm-/, name: 'GLM', strip: /^glm-/, reasoning: true, image: /^glm-[\d.]+v|(?:^|-)v(?:-|$)|vision|^glm-5\.3-flash/ },
   { family: 'kimi', brand: 'kimi', match: /^kimi-/, name: 'Kimi', strip: /^kimi-/, reasoning: true, image: /vl|vision/ },

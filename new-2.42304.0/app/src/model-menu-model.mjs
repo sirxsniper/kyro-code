@@ -80,7 +80,7 @@ export function effortValueText(options, index, mark = effortMark(options)) {
 /** Q/Ee: a warning-badged level's note (its tooltip, else the High usage copy); undefined otherwise. */
 export function effortWarning(option) {
   if (option?.badge?.variant !== "warning") return undefined;
-  return option.tooltip?.content || t("DeepSeek thinks longer with Max effort and uses your limits faster than High.");
+  return option.tooltip?.content || t("Kyro thinks longer with Max effort and uses your limits faster than High.");
 }
 
 /** The effort a core receives: ultracode runs at xhigh; every other level is the core's own. */

@@ -633,7 +633,11 @@ function createAgentToolsHost({
     const base = path.join(tmpRoot, "cd-tools-XXXXXX", "s").length <= 100 ? tmpRoot : (process.platform === "win32" ? os.tmpdir() : "/tmp");
     dir = fs.mkdtempSync(path.join(base, "cd-tools-"));
     fs.chmodSync(dir, 0o700);
-    socketPath = path.join(dir, "s");
+    // BUILD-LOCAL (Windows port): AF_UNIX listen() on a file under %TEMP% fails with EACCES on Windows ("Agent tools
+    // unavailable: listen EACCES …\cd-tools-XXXX\s"). Windows' native local transport is a named pipe, which
+    // net.createServer().listen() and net.connect() both take as socketPath, and the path travels to the core through
+    // CODE_DESKTOP_AGENT_TOOLS_SOCKET unchanged.
+    socketPath = process.platform === "win32" ? `\\\\.\\pipe\\cd-tools-${process.pid}-${path.basename(dir)}` : path.join(dir, "s");
     server = net.createServer(serve);
     await new Promise((resolve, reject) => { server.once("error", reject); server.listen(socketPath, () => { server.off("error", reject); resolve(); }); });
     try { fs.chmodSync(socketPath, 0o600); } catch { /* best effort: the directory is 0700 */ }

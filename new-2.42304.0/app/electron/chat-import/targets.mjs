@@ -73,7 +73,7 @@ export const IMPORTED_OPEN = "<imported_conversation>\n";
 export const IMPORTED_CLOSE = "\n</imported_conversation>";
 export const IMPORTED_LEFT_OUT = "[… the earlier part of this conversation was left out to fit …]\n";
 export const SOURCE_LABELS = Object.freeze({
-  codex: "Codex", "claude-code": "Claude Code", dsh: "DeepSeek Harness", gemini: "Gemini CLI", opencode: "OpenCode",
+  codex: "Codex", "claude-code": "Claude Code", dsh: "Kyro Harness", gemini: "Gemini CLI", opencode: "OpenCode",
   mimo: "MiMo Code", grok: "Grok CLI", kimi: "Kimi", qwen: "Qwen Code", minimax: "MiniMax Code", zcode: "ZCode",
   copilot: "GitHub Copilot CLI", cursor: "Cursor",
 });

@@ -16,9 +16,9 @@ export const COST_DAILY_DAYS = 30;
 // c71860c77-29nOu6oI B: the Usage page's Time range (7d / 30d / 90d) over the per-day history the core reports.
 export const USAGE_RANGE_DAYS = Object.freeze([7, 30, 90]);
 // English sources, rendered through t() (zh-CN keeps the original Chinese copy).
-export const COST_FOOTNOTE = "Estimated at DeepSeek’s official peak and off-peak prices; your DeepSeek Platform bill is authoritative.";
+export const COST_FOOTNOTE = "Estimated at Kyro’s official peak and off-peak prices; your Kyro Platform bill is authoritative.";
 // account/usage/read deepseek.customPrices: the estimate used the prices from Settings › Models.
-export const CUSTOM_COST_FOOTNOTE = "Estimated at the prices you set in Settings › Models; your DeepSeek Platform bill is authoritative.";
+export const CUSTOM_COST_FOOTNOTE = "Estimated at the prices you set in Settings › Models; your Kyro Platform bill is authoritative.";
 export const DEEPSEEK_USAGE_URL = "https://platform.deepseek.com/usage";
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const count = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : 0);

@@ -497,7 +497,7 @@ export function approvalCardModel(request, item) {
   // detail at all, so the card has no path box, no preview (:15596-15607) and no toggle.
   if (detail?.kind === "path" && heading?.meta && detail.text === heading.meta) detail = null;
   const clampTitle = kind === "file" ? !!heading : !!derived?.clampTitle;
-  const who = assistantName(); // C2 persona; "DeepSeek" by default
+  const who = assistantName(); // C2 persona; "Kyro" by default
   const title = heading ? t("Allow {name} to {action}?", { name: who, action: `${heading.action}${heading.meta ? ` ${heading.meta}` : ""}` })
     : kind === "command"
       ? params.kind === "writeStdin" ? t("Allow {name} to send input to this terminal?", { name: who }) : t("Allow {name} to run this command?", { name: who })
@@ -679,7 +679,7 @@ export function approvalAnnouncement(model) {
   if (!model) return "";
   const heading = model.heading;
   const action = announceText(heading ? heading.action
-    : model.title.replace(new RegExp(`^Allow ${escapeRegExp(assistantName())} to `), "").replace(/^Allow DeepSeek to /, "").replace(/[?？]$/, ""));
+    : model.title.replace(new RegExp(`^Allow ${escapeRegExp(assistantName())} to `), "").replace(/^Allow Kyro to /, "").replace(/[?？]$/, ""));
   const meta = heading?.meta ? announceText(heading.meta) : null;
   const detail = model.detail?.text && model.detail.text !== heading?.meta ? announceText(model.detail.text) : null;
   let text = detail && meta ? t("Permission requested: {action}. {detail}, {meta}", { action, detail, meta })

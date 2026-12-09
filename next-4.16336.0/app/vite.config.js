@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { relative, resolve } from "node:path";
+import { relative, resolve, sep } from "node:path";
 import fs from 'node:fs/promises';
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
@@ -14,19 +14,24 @@ const highlightWorkers = new Map();
 // lazy chunk; embedded grammars they import (e.g. html -> javascript, css) may
 // add modules but never replace one of these.
 const EXPECTED_GRAMMARS = BUNDLED_LANGUAGES.map(([id]) => `${id}.mjs`);
-const isGrammarModule = id => /@shikijs\/langs\/dist\//.test(id);
+// Rollup/Vite module ids are absolute; this config's dependency-graph assertions name them relative to
+// the app with "/" separators, so normalise what path.relative returns (on Windows it gives "src\...") and
+// match grammar module ids with either separator.
+const posixPath = (id) => id.split(sep).join("/");
+const isGrammarModule = id => /@shikijs[\/\\]langs[\/\\]dist[\/\\]/.test(id);
 // The 24 third-party catalog ids (electron/code-theme-catalog.mjs minus the two built-in Claude themes).
 const CATALOG_THEMES = CODE_THEMES.map(entry => entry.value).filter(value => !value.startsWith("claude-"));
 const recordHighlightWorker = () => ({
   name: "record-highlight-worker",
   generateBundle(_options, bundle) {
     const chunks = Object.values(bundle).filter(output => output.type === "chunk");
-    const modules = [...new Set(chunks.flatMap(output => Object.keys(output.modules)
-      .map(id => relative(import.meta.dirname, id))))].sort();
+    const moduleIds = chunks.flatMap(output => Object.keys(output.modules)
+      .map(id => posixPath(relative(import.meta.dirname, id))));
+    const modules = [...new Set(moduleIds)].sort();
     const grammars = modules.filter(id => /@shikijs\/langs\/dist\//.test(id));
     const names = grammars.map(id => id.split("/").at(-1));
     const entry = chunks.find(output => output.isEntry);
-    const entryName = entry ? relative(import.meta.dirname, entry.facadeModuleId ?? entry.fileName) : null;
+    const entryName = entry ? posixPath(relative(import.meta.dirname, entry.facadeModuleId ?? entry.fileName)) : null;
     if (entryName === 'src/word-diff-worker.mjs') {
       if (JSON.stringify(modules) !== JSON.stringify(['src/word-diff-model.mjs', 'src/word-diff-worker.mjs']))
         throw new Error(`Unexpected word diff worker dependency graph: ${modules.join(', ')}`);

@@ -15,17 +15,17 @@ export const DEEPSEEK_KEYS_URL = "https://platform.deepseek.com/api_keys";
 export function deepseekKeyDescription(deepseek, account) {
   const key = deepseek?.apiKey;
   if (key?.configured === true) {
-    if (key.source === "file") return t("Saved in DeepSeek Harness (~/.dsh)");
+    if (key.source === "file") return t("Saved in Kyro Harness (~/.dsh)");
     if (key.source === "env") return t("From the DEEPSEEK_API_KEY environment variable");
-    return t("Configured in DeepSeek Harness");
+    return t("Configured in Kyro Harness");
   }
-  if (deepseek?.platform === "credential-stored") return t("Signed in to the DeepSeek Platform");
+  if (deepseek?.platform === "credential-stored") return t("Signed in to the Kyro Platform");
   // No DeepSeek key, yet the core reports an account: it runs on custom providers (setup's Connect a model saves one,
   // and the bridge reports an apiKey account for its key), so sessions work without DeepSeek.
-  if (deepseek && account) return t("Using your custom providers (Settings › Models). Add a DeepSeek API key to use DeepSeek’s models too.");
+  if (deepseek && account) return t("Using your custom providers (Settings › Models). Add a Kyro API key to use Kyro’s models too.");
   // A DeepSeek core answering without the extension: only the account itself is known.
-  if (!deepseek && account) return t("Configured in DeepSeek Harness");
-  return t("No API key. Add one in Settings › Models, in DeepSeek Harness, or with DEEPSEEK_API_KEY.");
+  if (!deepseek && account) return t("Configured in Kyro Harness");
+  return t("No API key. Add one in Settings › Models, in Kyro Harness, or with DEEPSEEK_API_KEY.");
 }
 
 /**
@@ -71,7 +71,7 @@ export function accountSettingsPlan(snapshot, { engine } = {}) {
   }
   return {
     kind: "deepseek",
-    label: t("DeepSeek API key"),
+    label: t("Kyro API key"),
     description: snapshot == null ? t("Account unavailable") : deepseekKeyDescription(deepseek, snapshot.account),
     showSignOut: false,
     showSignIn: false,

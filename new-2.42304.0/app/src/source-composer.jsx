@@ -82,9 +82,9 @@ export const MODE_MENU_SHORTCUT = shortcutCaps(MODE_MENU_KEYS, MAC_SHORTCUTS).ma
 // mode's chin label is text-warning and its tooltip (and hidden aria-description) reads 'Claude asks before making
 // changes. Auto is recommended.', the assistant being the running core's; the bypass danger copy still wins (_t ?? vt).
 export const manualModeWarning = (permission) => permission === "ask";
-export const MANUAL_MODE_WARNING = () => t("DeepSeek asks before making changes. Auto is recommended.");
+export const MANUAL_MODE_WARNING = () => t("Kyro asks before making changes. Auto is recommended.");
 export const modeTooltip = ({ permission, menuKind }) => ({
-  content: permission === "bypass" ? t("DeepSeek can modify or delete files without asking") : manualModeWarning(permission) ? MANUAL_MODE_WARNING() : t("Mode"),
+  content: permission === "bypass" ? t("Kyro can modify or delete files without asking") : manualModeWarning(permission) ? MANUAL_MODE_WARNING() : t("Mode"),
   shortcut: MODE_MENU_KEYS, open: menuKind ? false : undefined,
 });
 
@@ -681,7 +681,7 @@ export function SourceComposer({
 
   const editorElement = (
 <SourceComposerEditor className={mode === "code" ? "sc-input" : "sc-input epitaxy-prompt-input"} data-cds="ChatComposerEditor" data-focus-region={disabled ? undefined : "composer"} data-focus-region-order="pane" data-focus-region-clear-on-input="" data-focus-region-holds=".epitaxy-prompt" data-focus-region-ring-on={'[data-cds="ChatComposer"] > *, .epitaxy-prompt'}
-              inputRef={assignEditor} scope={commandScope} aria-label={t("Message DeepSeek")} rows={1} disabled={disabled}
+              inputRef={assignEditor} scope={commandScope} aria-label={t("Message Kyro")} rows={1} disabled={disabled}
               keywordHighlight={!!workflowKeyword && !workflowKeyword.ignored}
               mentions={mentions} chips={chipCatalog} mentionActions={mentionActions}
               aria-autocomplete="list" aria-controls={showCommands ? commandId : undefined} aria-expanded={showCommands || mentionOpen || emojiOpen} aria-activedescendant={showCommands && suggestions[selected] ? `${commandId}-${selected}` : undefined}
@@ -804,9 +804,9 @@ export function SourceComposer({
       {showContext && (!singleRowCard || additionalFolders.length > 0 || draftGroup) && <div className="sc-context-row" data-presets={singleRowCard || undefined}>
         {/* cc43287c9-BMbiZYzF.js:20979-20985: the env pill sits in ko{content 'Where Claude runs'}; Z.Root/Popup
             side top, align start. ComposerButton's t() names the running core's assistant (i18n named(): 'Where
-            Codex runs', 'Kimi 的运行位置'), so the DeepSeek source string follows the core. */}
+            Codex runs', 'Kimi 的运行位置'), so the Kyro source string follows the core. */}
         {!singleRowCard && <ComposerButton className="sc-context-chip" icon="Laptop" iconSize={16} label={t("Local environment")}
-          tooltip={{ content: "Where DeepSeek runs", ...ENV_TOOLTIP }} onClick={open("local")}
+          tooltip={{ content: "Where Kyro runs", ...ENV_TOOLTIP }} onClick={open("local")}
           {...menuTriggerProps({ open: menuKind === "local", onOpen: (entry, event) => onMenu("local", event.currentTarget, undefined, entry) })}>{t("Local")}</ComposerButton>}
         {/* lH (:21638-21850): ko{content 'Working directory', detail: the path in a block, RTL-ellipsised
             <bdi>}; the trigger is named by its basename. With no folder and nothing recent (b) the chip is a

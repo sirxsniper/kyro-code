@@ -137,7 +137,7 @@ function TaskCard({task,sessionId,expanded,stopping,onStop,onOpen,onToggle}) {
    {Number.isFinite(task.tokens)&&<span><span className="sbt-value">{task.tokens.toLocaleString()}</span> {t('tokens')}</span>}
    {Number.isFinite(task.toolUses)&&<span><span className="sbt-value">{task.toolUses}</span> {task.toolUses===1?t('tool use'):t('tool uses')}</span>}
    {running&&task.lastTool&&<span>{task.lastTool}</span>}
-   {running&&task.stoppable===false&&<span className="sbt-hint">{t('Ask DeepSeek to stop this task, or end the session.')}</span>}
+   {running&&task.stoppable===false&&<span className="sbt-hint">{t('Ask Kyro to stop this task, or end the session.')}</span>}
    {task.kind==='agent'&&<button className="sbt-link epitaxy-task-row-secondary" aria-label={t('View transcript for {task}',{task:task.description})} onClick={event=>onOpen(task.sourceItem||{},task.threadId,event.currentTarget)}>{t('View transcript')}</button>}
   </div>}</div></div>
   {expanded&&expandable&&<SourceTaskOutput task={task} sessionId={sessionId}/>}

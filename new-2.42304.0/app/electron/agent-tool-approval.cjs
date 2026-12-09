@@ -180,7 +180,7 @@ function approvalCopy(request = {}, { t, assistant, session = null }) {
 // session's card shows up to 20000 characters, agent-tools/browser.mjs MAX_WRITE_CODE).
 const NATIVE_SCRIPT_CHARS = 4000;
 
-function createAgentToolApproval({ dialog, windowFor, t, assistant = () => "DeepSeek", describeSession = () => null }) {
+function createAgentToolApproval({ dialog, windowFor, t, assistant = () => "Kyro", describeSession = () => null }) {
   const queues = new WeakMap();
   return async function requestApproval(session, request = {}, { signal } = {}) {
     const declined = request.kind === "workflow" || request.kind === "preview-site" ? { approved: false, always: false } : false;

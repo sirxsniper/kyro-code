@@ -139,7 +139,7 @@ export function SourceCoresSettings({ boot, busy = false, coreBusy = busy, deskt
     done.then(next => { if (next?.cores) setState(next); if (restart) return onReconnect?.(); }, failure => setRowErrors(current => ({ ...current, [id]: cleanErrorReason(failure?.message || String(failure)) }))).finally(() => { void refresh(); });
   };
   // The copy names the running core's assistant ("Message Codex"): update in place without reloading the window.
-  const reloadForAssistant = (next) => { const id = next?.selected; const name = coreById(id)?.assistant || 'DeepSeek'; if (name !== getAssistantName()) setAssistantName(name); };
+  const reloadForAssistant = (next) => { const id = next?.selected; const name = coreById(id)?.assistant || 'Kyro'; if (name !== getAssistantName()) setAssistantName(name); };
   // The app's switchCore (main.jsx) selects, reconnects (carrying an active Bypass) and reloads for a new assistant name.
   const switchTo = async id => {
     if (onSwitchCore) return (await onSwitchCore(id))?.next;

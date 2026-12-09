@@ -84,7 +84,7 @@ export function EnvironmentPlaceChip({ copy, open, menuKind, onMenu }) {
   // A2: while the bar is iconOnly the chip's text is sr-only, so the tooltip names the place.
   const iconOnly = useContext(EnvironmentIconOnlyContext);
   const kind = ENVIRONMENT_BAR_MENUS.place;
-  return <CdsTooltip content={t("Where DeepSeek runs")} detail={iconOnly ? copy.label : undefined} {...ENVIRONMENT_PLACE_TOOLTIP}
+  return <CdsTooltip content={t("Where Kyro runs")} detail={iconOnly ? copy.label : undefined} {...ENVIRONMENT_PLACE_TOOLTIP}
     open={menuKind ? false : undefined}>
     <EnvironmentChip icon="Laptop" label={copy.label} data-testid="environment-bar-trigger" aria-label={copy.ariaLabel}
       onClick={(event) => onMenu?.(kind, event.currentTarget)}

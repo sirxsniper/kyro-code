@@ -196,7 +196,13 @@ export function NumberField({ label, value, placeholder = t('Default'), min, max
 // Saved {id: tokens} as the fields' text, and a comparable key of the fields for the listed ids.
 const windowsText = windows => Object.fromEntries(Object.entries(windows && typeof windows === 'object' ? windows : {}).map(([id, value]) => [id, String(value)]));
 const windowsKey = (windows, ids) => ids.map(id => `${id}=${String(windows?.[id] ?? '').trim()}`).join('\n');
-const CONNECTION_OPTIONS = [{ value: 'official', label: t('DeepSeek official') }, { value: 'relay', label: t('Third-party relay') }];
+const CONNECTION_OPTIONS = [{ value: 'official', label: t('Kyro official') }, { value: 'relay', label: t('Third-party relay') }];
+// BUILD-LOCAL (Kyro desktop): the built-in API connection card is DeepSeek's official API / an Anthropic-compatible
+// relay feeding the llm-deepseek adapters, and this install disables those adapters in the core profile
+// (~/.dsh/code-desktop/profile/cordis.patch.yml) because models come from the Kyro provider in Settings › Models.
+// Set back to true to manage a DeepSeek key or relay here again.
+const SHOW_BUILTIN_DEEPSEEK_CONNECTION = false;
+
 function ConnectionGroup({ deepseek, desktopCall, onReconnect }) {
   const [view, setView] = useState(null);
   const [draft, setDraft] = useState({ mode: 'official', relayBaseURL: '', relayModels: '', relayImageModels: [], relayContextWindows: {}, officialKey: '', relayKey: '' });
@@ -257,9 +263,9 @@ function ConnectionGroup({ deepseek, desktopCall, onReconnect }) {
     placeholder={saved ? `•••••••• ${t('Saved')}` : 'sk-…'} onChange={set(field)}/>;
   const officialKeyHelp = view?.officialKey ? t('Saved encrypted on this Mac. Type a new key to replace it.')
     : view?.inheritedKey ? t('Optional. Without one, the DEEPSEEK_API_KEY the app was launched with is used.')
-      : t('Optional. Without one, the key saved in DeepSeek Harness (~/.dsh) is used.');
+      : t('Optional. Without one, the key saved in Kyro Harness (~/.dsh) is used.');
   const rows = [
-    settingRow('connection-mode', t('Provider'), relay ? t('Requests go through a relay that serves DeepSeek’s models.') : t('Requests go straight to {host}.', { host: OFFICIAL_BASE_URL.replace(/^https:\/\//, '') }),
+    settingRow('connection-mode', t('Provider'), relay ? t('Requests go through a relay that serves Kyro’s models.') : t('Requests go straight to {host}.', { host: OFFICIAL_BASE_URL.replace(/^https:\/\//, '') }),
       <SourceSegments label={t('API provider')} value={draft.mode} options={CONNECTION_OPTIONS} disabled={disabled}
         onChange={mode => { setError(''); setDraft(current => ({ ...current, mode })); }}/>),
     ...(relay ? [
@@ -282,13 +288,13 @@ function ConnectionGroup({ deepseek, desktopCall, onReconnect }) {
       // Web search always goes to DeepSeek's official API (dsh-web-search-deepseek): model-settings.cjs gives it the
       // official key only, never the relay key, so without one searches fail instead of leaking the relay key.
       settingRow('connection-relay-search', t('Web search key'), view?.officialKey
-        ? t('Web search uses DeepSeek’s official API with your saved official key. The relay key is never sent to DeepSeek.')
-        : t('Web search needs an official DeepSeek key. The relay key is never sent to DeepSeek.'),
-        keyInput('officialKey', view?.officialKey, t('DeepSeek API key'))),
+        ? t('Web search uses Kyro’s official API with your saved official key. The relay key is never sent to Kyro.')
+        : t('Web search needs an official Kyro key. The relay key is never sent to Kyro.'),
+        keyInput('officialKey', view?.officialKey, t('Kyro API key'))),
     ] : [
       settingRow('connection-official-key', t('API key'), <>{officialKeyHelp}{' '}
         <button type="button" className="msx-link" onClick={() => void Promise.resolve(desktopCall?.('external', { url: DEEPSEEK_KEYS_URL })).catch(() => {})}>{t('Get a key')}</button></>,
-        keyInput('officialKey', view?.officialKey, t('DeepSeek API key'))),
+        keyInput('officialKey', view?.officialKey, t('Kyro API key'))),
     ]),
   ];
   return <form className="msx-connection" onSubmit={submit} noValidate>
@@ -309,9 +315,9 @@ function ConnectionGroup({ deepseek, desktopCall, onReconnect }) {
       </div>}
       {keysLockedNote(view)}
     </SettingsGroup>
-    {confirmRemove && <SourceConfirmationDialog title={t('Remove the saved DeepSeek API key?')} confirmLabel={t('Remove')} confirmVariant="danger" layer={SETTINGS_LAYER}
+    {confirmRemove && <SourceConfirmationDialog title={t('Remove the saved Kyro API key?')} confirmLabel={t('Remove')} confirmVariant="danger" layer={SETTINGS_LAYER}
       body={view?.inheritedKey ? t('It’s deleted from this Mac. After the core restarts, the DEEPSEEK_API_KEY the app was launched with is used.')
-        : t('It’s deleted from this Mac. After the core restarts, the key saved in DeepSeek Harness (~/.dsh) is used, if there is one.')}
+        : t('It’s deleted from this Mac. After the core restarts, the key saved in Kyro Harness (~/.dsh) is used, if there is one.')}
       pending={busy === 'remove'} onCancel={() => setConfirmRemove(false)}
       onConfirm={() => void save({ officialKey: null }, 'remove').finally(() => setConfirmRemove(false))}/>}
   </form>;
@@ -516,7 +522,7 @@ export function CodexConnectionGroup({ core, desktopCall, onReconnect, initialVi
   return <form className="msx-connection" onSubmit={submit} noValidate>
     <SettingsGroup title={t('API connection')} rows={rows}>
       {custom && <p className="msx-callout">{t('{core} speaks only the OpenAI Responses API, so a relay that serves only /chat/completions can’t run it.', { core })}{' '}
-        {t('Add a relay like that as a custom provider on DeepSeek Harness instead.')}</p>}
+        {t('Add a relay like that as a custom provider on Kyro Harness instead.')}</p>}
       {/* OpenAI with nothing saved, typed or pending has nothing to save: no footer with a lone disabled Save. */}
       {(custom || dirty || pending || !!error || !!view?.baseURL || (view && !view.available)) && <div className="msx-connection-footer">
         <span className="msx-connection-status" role="status">
@@ -753,7 +759,7 @@ export function SourceModelsSettings({ config = {}, boot, engine, desktopCall, o
     value={modelQuery} spellCheck={false} autoComplete="off" onChange={event => setModelQuery(event.target.value)}/>;
   // The list's notes sit under its title rather than after the last entry, where they read as part of that model.
   const modelsNote = !modelEntries.length ? null : deepseek
-    ? t('Defaults for every DeepSeek session, from the next request. top_p isn’t supported.')
+    ? t('Defaults for every Kyro session, from the next request. top_p isn’t supported.')
     : <>{t('Choose the model in Settings › Code or the composer. The effort set here applies when it’s chosen.')}
       {!takesParams && <> {t('{core} keeps its own context window and output limits, so they aren’t set here.', { core: coreLabel })}</>}</>;
   const modelsGroup = <SettingsGroup title={deepseek ? t('Models') : t('{core} models', { core: coreLabel })} description={modelsNote}>
@@ -819,7 +825,7 @@ export function SourceModelsSettings({ config = {}, boot, engine, desktopCall, o
   </form>;
   const pricingRows = [
     settingRow('pricing-source', t('Price table'), <>
-      {t('CNY per 1M tokens, used for the estimated cost on the Usage page.')}{deepseek && <> {customPrices ? t('Your prices replace the official ones.') : t('Showing DeepSeek’s official prices.')}</>}
+      {t('CNY per 1M tokens, used for the estimated cost on the Usage page.')}{deepseek && <> {customPrices ? t('Your prices replace the official ones.') : t('Showing Kyro’s official prices.')}</>}
       {official.peakWindows && <> {t('Peak: {windows}.', { windows: official.peakWindows })}</>}
     </>, deepseek ? <div className="msx-actions">
       <SourceSettingsButton variant="ghost" size="sm" icon="ArrowUpRight" iconPosition="end" onClick={() => void Promise.resolve(desktopCall?.('external', { url: pricingUrl })).catch(() => {})}>{t('Official pricing')}</SourceSettingsButton>
@@ -847,7 +853,7 @@ export function SourceModelsSettings({ config = {}, boot, engine, desktopCall, o
         onClick={() => setRemovingProvider(provider)}>{t('Remove')}</SourceSettingsButton>
     </div>));
   const providerGroup = customProviders && providers.available && <SettingsGroup title={t('Custom providers')} rows={providerRows}>
-    {!providerRows.length && <p className="msx-empty">{deepseek ? t('Add an OpenAI-compatible endpoint to use its models next to DeepSeek’s.') : t('Add an OpenAI-compatible endpoint, such as a relay or a self-hosted server, to use its models in {core}.', { core: coreLabel })}</p>}
+    {!providerRows.length && <p className="msx-empty">{deepseek ? t('Add an OpenAI-compatible endpoint to use its models next to Kyro’s.') : t('Add an OpenAI-compatible endpoint, such as a relay or a self-hosted server, to use its models in {core}.', { core: coreLabel })}</p>}
     {providers.error && <p className="ss-row-error msx-provider-error" role="alert">{providers.error}</p>}
     {/* The DeepSeek page says it once, in the API connection group. */}
     {!deepseek && keysLockedNote(providers)}
@@ -889,9 +895,9 @@ export function SourceModelsSettings({ config = {}, boot, engine, desktopCall, o
   // Advanced (pricing and custom providers) starts open when something in it was already changed.
   const customized = !!saved.prices;
   return <div className="msx-page">
-    {onQuickSetup && <SettingsGroup title={t('Quick setup')} rows={[settingRow('quick-setup', t('Connect another model'), t('Pick a vendor’s official API (DeepSeek, GLM, Kimi, Qwen, MiniMax, MiMo and more), test it and make it the default model.'),
+    {onQuickSetup && <SettingsGroup title={t('Quick setup')} rows={[settingRow('quick-setup', t('Connect another model'), t('Pick a vendor’s official API (Kyro, GLM, Kimi, Qwen, MiniMax, MiMo and more), test it and make it the default model.'),
       <SourceSettingsButton size="sm" onClick={onQuickSetup}>{t('Quick setup…')}</SourceSettingsButton>)]}/>}
-    <ConnectionGroup deepseek={deepseek} desktopCall={desktopCall} onReconnect={onReconnect}/>
+    {SHOW_BUILTIN_DEEPSEEK_CONNECTION && <ConnectionGroup deepseek={deepseek} desktopCall={desktopCall} onReconnect={onReconnect}/>}
     {modelsSearch}
     {modelsGroup}
     {removedGroup}

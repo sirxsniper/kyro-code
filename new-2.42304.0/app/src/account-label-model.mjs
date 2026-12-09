@@ -30,7 +30,11 @@ export function accountMenuLines(accountRead, reported) {
   // The secondary part: the account kind for a key, the signed-in email for a browser sign-in (Codex's ChatGPT account).
   const account = accountRead?.account;
   const email = typeof account?.email === "string" && account.email.trim() ? account.email.trim() : null;
-  return { orgPrimary: id === "deepseek" ? (customProvidersOnly(accountRead) ? t("Custom provider") : "DeepSeek API") : coreName(core),
+  // BUILD-LOCAL (Kyro desktop): the harness core's own label. The sidebar footer and menu header read "{assistant} API"
+  // from the core descriptor, which this install brands Kyro (electron/cores/deepseek.mjs) because its models come from
+  // the Kyro provider in Settings › Models; it used to be the literal "DeepSeek API".
+  const assistant = coreForEngine(engineOf(core)).assistant ?? "Kyro";
+  return { orgPrimary: id === "deepseek" ? (customProvidersOnly(accountRead) ? t("Custom provider") : t("{name} API", { name: assistant })) : coreName(core),
     orgSecondary: account?.type === "apiKey" ? t("API key") : email };
 }
 

@@ -56,10 +56,10 @@ const interpolate = (text, values) => values
 // A name, or a core descriptor: its `assistant`, else its own name (a core is never called DeepSeek by default).
 const assistantOf = (value) => {
   const name = value && typeof value === 'object' ? (value.assistant || value.name) : value;
-  return typeof name === 'string' && name.trim() ? name.trim() : 'DeepSeek';
+  return typeof name === 'string' && name.trim() ? name.trim() : 'Kyro';
 };
 let assistant = (() => {
-  try { return assistantOf(globalThis.desktop?.appearance?.assistant); } catch { return 'DeepSeek'; }
+  try { return assistantOf(globalThis.desktop?.appearance?.assistant); } catch { return 'Kyro'; }
 })();
 const assistantListeners = new Set();
 export function getAssistantName() { return assistant; }
@@ -77,8 +77,8 @@ export function setAssistantName(name) {
   for (const listener of [...assistantListeners]) { try { listener(assistant); } catch {} }
   return assistant;
 }
-const ASSISTANT_WORD = /(?<!by )DeepSeek(?!\s*(?:Harness|API|Platform|platform|official|balance|account|usage|provider|models|blue|平台|官方|余额|账户|账号|用量|模型|蓝|管理)|’s (?:official|models|balance|prices)|’s\.|')/g;
-const named = (text) => (assistant === 'DeepSeek' || typeof text !== 'string' || !text.includes('DeepSeek') ? text : text.replace(ASSISTANT_WORD, assistant));
+const ASSISTANT_WORD = /(?<!by )Kyro(?!\s*(?:Harness|API|Platform|platform|official|balance|account|usage|provider|models|blue|平台|官方|余额|账户|账号|用量|模型|蓝|管理)|’s (?:official|models|balance|prices)|’s\.|')/g;
+const named = (text) => (assistant === 'Kyro' || typeof text !== 'string' || !text.includes('Kyro') ? text : text.replace(ASSISTANT_WORD, assistant));
 
 export function t(source, values) {
   if (typeof source !== 'string') return source;

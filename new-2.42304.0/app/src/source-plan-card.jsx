@@ -179,7 +179,7 @@ function PlanCard({ runtime, request, ticket, view, getVisibleThreadId, respond,
         revising, the 3-row 'Plan feedback' TextArea (:9734-9782). */}
     <div className="sac-body spc-body">
       <div className="spc-heading">
-        <span className="spc-heading-copy"><span id={headingId} className="spc-title">{t("DeepSeek proposed a plan")}</span></span>
+        <span className="spc-heading-copy"><span id={headingId} className="spc-title">{t("Kyro proposed a plan")}</span></span>
         {onOpenPlan && <span className="spc-trailing">
           <button type="button" className="spc-open-plan" data-cds="TextLink" onClick={onOpenPlan}>{t("Open plan")}</button>
         </span>}

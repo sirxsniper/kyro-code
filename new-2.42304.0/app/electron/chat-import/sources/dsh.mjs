@@ -24,7 +24,7 @@ import { ItemList, isRecord, makeSession, makeSummary, parseKey, textOfBlocks } 
 import { CONCURRENCY, cachedSummary, decodeZstdFrames, envOf, homeOf, isExcluded, listDir, mapLimit, parseLine, statOf } from './shared.mjs';
 
 export const id = 'dsh';
-export const label = 'DeepSeek Harness';
+export const label = 'Kyro Harness';
 export const experimental = false;
 
 const sessionRoots = ctx => {
@@ -210,11 +210,11 @@ async function locate(sessionId, ctx) {
 export async function read(target, ctx = {}) {
   const sourceId = typeof target === 'string' ? (parseKey(target)?.sourceId ?? target) : target?.sourceId;
   const file = (typeof target === 'object' && target?.sourcePath) || await locate(String(sourceId ?? ''), ctx);
-  if (!file) throw new Error('DeepSeek Harness session not found.');
+  if (!file) throw new Error('Kyro Harness session not found.');
   const stat = await statOf(file);
   const { records, partial } = await readSessionRecords(file);
   const base = summarize(file, stat, records);
-  if (!base) throw new Error('The DeepSeek Harness session has no header.');
+  if (!base) throw new Error('The Kyro Harness session has no header.');
   const summary = typeof target === 'object' && target?.key ? target : makeSummary('dsh', base.sessionId, { ...base, sourcePath: file });
   const { items, model } = itemsOf(records, { hideInherited: base.isSubagent });
   return makeSession({ ...summary, model: summary.model || model }, items, partial ? ['The log ends in an incomplete compressed frame; the last events were skipped.'] : []);

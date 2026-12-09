@@ -1,19 +1,21 @@
 // DeepSeek Harness: the bridge in harness/packages/codex-app-server around the dsh runtime (run with Node).
 export default Object.freeze({
   id: "deepseek",
-  // How the UI names the assistant while this core runs ("Stop DeepSeek’s response", "DeepSeek needs your approval").
-  assistant: "DeepSeek",
+  // BUILD-LOCAL (this desktop gets its models from the Kyro / Skynest API, not DeepSeek's): the words the UI shows for
+  // this core. id, engine, brand and homepage stay as they are - protocol keys and the upstream project's address.
+  // How the UI names the assistant while this core runs ("Stop Kyro’s response", "Kyro needs your approval").
+  assistant: "Kyro",
   // Logo key (src/brand-logos.mjs) and the one plain sentence setup shows under the name.
   brand: "deepseek",
-  tagline: "Fast and affordable. Also runs GLM, Kimi, Qwen and more.",
-  name: "DeepSeek Harness",
-  vendor: "DeepSeek",
+  tagline: "Kyro-1M on Skynest. Also runs any OpenAI- or Anthropic-compatible API added in Settings › Models.",
+  name: "Kyro Harness",
+  vendor: "Skynest",
   engine: "deepseek-harness",
   kind: "builtin",
   // The public repository (vendor/deepseek-harness/README.md): /help's "{core} documentation" and Settings › Cores.
   homepage: "https://github.com/deepseek-ai/deepseek-harness",
   // "DeepSeek models": a product term the assistant-name rewrite keeps (i18n ASSISTANT_WORD), never "Codex models".
-  models: "DeepSeek models, and any OpenAI- or Anthropic-compatible API added in Settings › Models",
+  models: "Kyro (Skynest), and any OpenAI- or Anthropic-compatible API added in Settings › Models",
   // Thread.cliVersion is "dsh <version>" (harness codex-app-server threadObject).
   sessionPrefix: "dsh ",
   // The Harness's own dynamic-workflow tool (named by the ultracode reminders on its own engine). OpenClaude Desktop's

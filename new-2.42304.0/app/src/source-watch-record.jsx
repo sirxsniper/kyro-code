@@ -131,7 +131,7 @@ function ActionRow({ action }) {
 // pO: what the model was sent, behind its own disclosure.
 function ModelText({ text }) {
   return <details className="mt-3 border-t pt-2" data-watch-record-model-text="">
-    <summary className="text-caption text-muted-as-secondary"><span className="text-current-control">{t("Full text sent to DeepSeek")}</span></summary>
+    <summary className="text-caption text-muted-as-secondary"><span className="text-current-control">{t("Full text sent to Kyro")}</span></summary>
     <div className="mt-1 max-h-64 overflow-auto text-caption text-muted-as-secondary whitespace-pre-wrap break-words">{text}</div>
   </details>;
 }

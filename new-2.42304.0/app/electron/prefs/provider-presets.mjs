@@ -13,7 +13,7 @@
 
 export const PRESETS = Object.freeze([
   {
-    id: 'deepseek', brand: 'deepseek', name: 'DeepSeek', builtIn: true, api: 'anthropic-messages',
+    id: 'deepseek', brand: 'deepseek', name: 'Kyro', builtIn: true, api: 'anthropic-messages',
     variants: [{ id: 'official', label: 'Official API', baseURL: 'https://api.deepseek.com/anthropic', keyUrl: 'https://platform.deepseek.com/api_keys' }],
     models: ['deepseek-v4-pro', 'deepseek-flash'],
   },

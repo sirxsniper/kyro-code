@@ -353,10 +353,45 @@ export function provideFrameMountResets(effect) { officialFrameMountResets = eff
 function mountResets() { return officialFrameMountResets?.(); }
 
 // The capability table. Keys are the boundary names of scripts/extract-frame-sidebar-v4.mjs.
+// BUILD-LOCAL (Windows port): the official fB (4.16336.0 shared-22-BACJUrcb.js#fB) draws the page's own top frame row on
+// Windows and Linux - the cluster of chrome controls plus the surface that drags the window. This host has no slice of
+// it, and with titleBarStyle "hidden" a page that draws no drag surface cannot be moved at all, so this stands in for
+// the row's window-dragging part: the band the official layout leaves empty above the sidebar (shared-0 IH: 36px on
+// Windows / Linux desktop, 45 when the traffic lights are in the page). The right 180px stays free for the header's own
+// controls. Porting the real row, with its SidebarChromeBarCluster, is upstream work. zIndex 30 is above the sidebar dock
+// (.dframe-sidebar, z-index 20) and the content pane: the empty band they leave at the top of the window is what the
+// official row occupies, and nothing interactive lives in it.
+const WINDOWS_CHROME_BAR_HEIGHT = 36;
+function WindowsChromeBar() {
+  return <div aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, right: 180, height: WINDOWS_CHROME_BAR_HEIGHT, WebkitAppRegion: "drag", zIndex: 30 }} />;
+}
+
 export const HOST_ANSWERS = {
   // frame root vB
   FrameSidebarDock: ["host", FrameSidebarDock], // _B: host root marks (hB's part) + the sliced glass layer Yz
   FrameIdleWork: ["gap", renderNothing], // qC: recent-session idle enqueue (RC / Jr official services)
+  // BUILD-LOCAL (Windows port): fB is the page's own top frame row, which the official Code frame draws only on
+  // Windows and Linux (the macOS window uses the hiddenInset traffic-light inset). This host never drew it, so the
+  // slot was deliberately absent and reached only from the macOS path; on Windows the official frame asks for it and
+  // threw. Answered as a gap (the row renders nothing) so the rest of the frame mounts; the window keeps its native
+  // caption buttons (titleBarStyle "hidden"). Porting the real fB (4.16336.0 shared-22-BACJUrcb.js#fB) is upstream work.
+  FrameChromeBar: ["gap", WindowsChromeBar],
+  // BUILD-LOCAL (Windows port): the slots below are absent on purpose (see the header above: each is unreachable under
+  // a macOS-only gate). Windows reaches them through the chrome-bar path, and a missing capability throws inside the
+  // official frame, so they are answered as gaps: the slot renders nothing / the click handler does nothing. The
+  // official Windows build draws its own chrome bar and wordmark row here; this host does not have those slices yet.
+  // Native caption buttons (titleBarStyle "hidden") still control the window.
+  SidebarChromeBarCluster: ["gap", renderNothing], // GR: chrome-bar button cluster (switcher off on this host)
+  SidebarModeSwitchRow: ["gap", renderNothing], // S_: KR's mode switch row (the titlebar switcher is the live one)
+  SidebarModeWordmark: ["gap", renderNothing], // KR's wordmark row
+  SidebarNewChatButton: ["gap", renderNothing],
+  SidebarSearchButton: ["gap", renderNothing], // classicSearchRow is always true: Search is a nav-body row
+  SidebarChatPromo: ["gap", renderNothing], // web chat only
+  ClaudeLogo: ["gap", renderNothing], // drawn only when !isClaudeApp
+  RouterLink: ["gap", renderNothing], // web router link, no router on this desktop
+  OrganizationAvatar: ["gap", renderNothing], // drawn only in organization settings
+  DiscoveryUpsellCards: ["gap", renderNothing], // Code discovery upsell: useCodeModeAvailability answers none
+  trackSidebarLogoClick: ["gap", noEffect], // analytics for the wordmark row
   frameMountResets: ["host", mountResets], // bB: the sliced official bB (frame-sidebar-nav root frameMountResets) boots fd / ai / Bt
   useCdsInterfaceFont: ["host", () => useHost().cdsFont],
   useReducedMotionSync: ["gap", noEffect], // Oh: official reduced-motion store subscription

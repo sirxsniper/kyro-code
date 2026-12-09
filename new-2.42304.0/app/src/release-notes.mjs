@@ -73,9 +73,9 @@ export const RELEASE_NOTES = Object.freeze([
     version: "0.2.130",
     date: "2026-10-01",
     items: [
-      { kind: "feat", text: "OpenClaude Desktop is now a frame for agent cores: choose one in Settings › Cores. DeepSeek Harness is built in; the others install on demand or use the copy already on this Mac." },
+      { kind: "feat", text: "OpenClaude Desktop is now a frame for agent cores: choose one in Settings › Cores. Kyro Harness is built in; the others install on demand or use the copy already on this Mac." },
       { kind: "feat", text: "The model menu lists the running core’s models and each model’s reasoning efforts." },
-      { kind: "feat", text: "Sessions are saved by the core that ran them; the built-in DeepSeek Harness core keeps them in `~/.dsh`, so the DeepSeek Harness app can open them too." },
+      { kind: "feat", text: "Sessions are saved by the core that ran them; the built-in Kyro Harness core keeps them in `~/.dsh`, so the Kyro Harness app can open them too." },
       { kind: "feat", text: "Plan mode, queued messages and `/compact` work along with approvals, sub-agents, skills and image input, wherever the running core supports them." },
       { kind: "improvement", text: "While the assistant thinks, the status line can show its reasoning in the transcript, and reads “Thought for Ns” when a thought ends." },
       { kind: "improvement", text: "Reasoning reads as plain text with Copy as quote; thinking before tool calls is an open Thought process step." },

@@ -97,7 +97,7 @@ export function ComputerUseDeniedAppsControl({ denied, installed, disabled, onCh
 }
 
 export function ComputerUseDeniedApps({ denied, installed, disabled, onChange }) {
-  if (!denied?.length) return <p className="text-footnote text-secondary">{t('No apps denied. Add an app to automatically reject DeepSeek’s requests for it.')}</p>;
+  if (!denied?.length) return <p className="text-footnote text-secondary">{t('No apps denied. Add an app to automatically reject Kyro’s requests for it.')}</p>;
   const names = new Map((installed || []).map((app) => [app.bundleId, app.displayName]));
   return <div className="flex flex-wrap gap-1.5" data-computer-use-denied="">
     {denied.map((bundleId) => {
@@ -128,7 +128,7 @@ export function ComputerUsePermissionControl({ status, onOpen }) {
 export function computerUseTeachDescription(status) {
   if (status === 'permissions') return t('Needs Accessibility and Screen Recording permission.');
   if (status === 'unavailable') return t('Not available on this computer.');
-  return t('Ask DeepSeek to show you how, step by step.');
+  return t('Ask Kyro to show you how, step by step.');
 }
 
 // Backend (local row, user's call 2026-11-08; config.computerUseBackend, electron/computer-use/agent-desktop.cjs):
@@ -221,7 +221,7 @@ export function ComputerUsePreferredMode({ mode, onChange, disabled }) {
 /** The official Denied apps chips (`Xr`), for the allowed ones. */
 export function ComputerUseAllowedApps({ apps, onRemove, busy }) {
   if (!apps?.length) {
-    return <p className="text-footnote text-secondary">{t('None yet. DeepSeek asks before using an app.')}</p>;
+    return <p className="text-footnote text-secondary">{t('None yet. Kyro asks before using an app.')}</p>;
   }
   return <div className="flex flex-wrap gap-1.5" data-computer-use-allowed="">
     {apps.map((app) => {
@@ -249,7 +249,7 @@ export function computerUseSettingsGroup({ row, shownValue, config, save, grants
     tab: 'general', title: 'Computer use', badge: t('Beta'),
     description: t('Not available in cloud sessions.'),
     rows: [
-      row('agentComputerUse', t('Enable computer use'), t('Let DeepSeek use the apps you allow.'),
+      row('agentComputerUse', t('Enable computer use'), t('Let Kyro use the apps you allow.'),
         <SettingSwitch label={t('Enable computer use')} checked={enabled} onChange={(value) => save('agentComputerUse', value)}/>),
       ...(enabled ? [
         row('computer-use-preferred-mode', t('Mode'),

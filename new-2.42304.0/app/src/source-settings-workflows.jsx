@@ -38,9 +38,9 @@ export function workflowSettingsGroup({ config, boot, engine, shownValue, save, 
     : resolved.disabledBy === 'env' ? t('Set by {variable}.', { variable: envBool(boot?.workflowEnv?.CLAUDE_CODE_DISABLE_WORKFLOWS) === true ? 'CLAUDE_CODE_DISABLE_WORKFLOWS' : 'CLAUDE_CODE_WORKFLOWS' }) : '';
   const rows = [
     row('dynamicWorkflows', t('Dynamic workflows'),
-      <>{t('Let DeepSeek run many agents in parallel for complex tasks. Uses your limit quickly.')}{masterNote && <span className="ss-workflow-note"> {masterNote}</span>}</>,
+      <>{t('Let Kyro run many agents in parallel for complex tasks. Uses your limit quickly.')}{masterNote && <span className="ss-workflow-note"> {masterNote}</span>}</>,
       <SettingSwitch label={t('Dynamic workflows')} checked={resolved.enabled} disabled={!!masterNote} onChange={(value) => save('dynamicWorkflows', value)} />,
-      { searchText: t('Let DeepSeek write scripts that run many agents in parallel for complex tasks.') }),
+      { searchText: t('Let Kyro write scripts that run many agents in parallel for complex tasks.') }),
   ];
   if (!resolved.enabled) return { tab: 'code', title: 'Dynamic workflows', rows };
   // Workflow engine: a core with its own engine (capabilities.modelWorkflows) lets the user pick; saved per core.
@@ -72,12 +72,12 @@ export function workflowSettingsGroup({ config, boot, engine, shownValue, save, 
     row('workflowKeywordTrigger', t('Ultracode keyword trigger'), managedText(t('Including the keyword “ultracode” in a message opts that turn into a dynamic workflow.'), resolved.managed?.keywordTrigger),
       <SettingSwitch label={t('Ultracode keyword trigger')} checked={resolved.keywordTrigger} disabled={!!resolved.managed?.keywordTrigger} onChange={(value) => save('workflowKeywordTrigger', value)} />,
       { indent: true, searchText: t('Including the keyword “ultracode” in a message opts that turn into a dynamic workflow.') }),
-    row('workflowSizeGuideline', t('Dynamic workflow size'), managedText(t('How many agents a workflow should aim for. A guideline for DeepSeek, not a hard limit.'), resolved.managed?.sizeGuideline),
+    row('workflowSizeGuideline', t('Dynamic workflow size'), managedText(t('How many agents a workflow should aim for. A guideline for Kyro, not a hard limit.'), resolved.managed?.sizeGuideline),
       <SourceSelect label={t('Dynamic workflow size')} align="end" className="sselect-width-220" value={resolved.sizeGuideline} disabled={!!resolved.managed?.sizeGuideline} onChange={(value) => save('workflowSizeGuideline', value)}
         items={[{ value: 'unrestricted', label: t('Unrestricted'), description: t('No size guideline') },
           { value: 'small', label: t('Small'), description: t('Fewer than 5 agents') },
           { value: 'medium', label: t('Medium'), description: t('Fewer than 10 agents (default)') },
-          { value: 'large', label: t('Large'), description: t('Fewer than 50 agents') }]} />, { indent: true, searchText: t('How many agents a workflow should aim for. A guideline for DeepSeek, not a hard limit.') }),
+          { value: 'large', label: t('Large'), description: t('Fewer than 50 agents') }]} />, { indent: true, searchText: t('How many agents a workflow should aim for. A guideline for Kyro, not a hard limit.') }),
     // The saved workflows the chosen engine runs (OpenClaude Desktop's .claude/workflows, or the core's own library: ZCode's
     // .zcode/workflows), with their arguments, file and, for a core library, delete and run history.
     ...(desktopCall ? [row('workflowSaved', t('Saved workflows'), t('Workflows saved for this project and for all your projects. Run one with /<name> in a session.'), null,

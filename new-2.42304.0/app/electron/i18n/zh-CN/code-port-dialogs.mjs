@@ -39,7 +39,7 @@ export default {
   "{count, plural, =1 {That session is still running.} =2 {Both of them are still running.} one {That session is still running.} other {All of them are still running.}}": "{count, plural, =1 {该会话仍在运行。} =2 {两个会话都仍在运行。} one {该会话仍在运行。} other {这些会话都仍在运行。}}",
   "SSH and WSL conversations aren’t deleted from where they ran.": "SSH 和 WSL 对话不会从其运行位置删除。",
   "Checking sessions…": "正在检查会话…",
-  "Auto-open files DeepSeek writes": "自动打开 DeepSeek 写入的文件",
+  "Auto-open files Kyro writes": "自动打开 Kyro 写入的文件",
   "Tip: you can drag sessions here to pin them": "提示：你可以把会话拖到这里来置顶",
   "Tip: you can drag tasks here to pin them": "提示：你可以把任务拖到这里来置顶",
   "Tip: you can drag chats here to pin them": "提示：你可以把聊天拖到这里来置顶",

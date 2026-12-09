@@ -461,7 +461,7 @@ const MENU_COMMANDS = new Set(["new-session", "new-session-current", "open-folde
 const call = (action, p) =>
   api
     ? api.call(action, p)
-    : Promise.reject(new Error(t("Open OpenClaude Desktop to connect to DeepSeek.")));
+    : Promise.reject(new Error(t("Open OpenClaude Desktop to connect to Kyro.")));
 const rpc = (method, params = {}) => call("rpc", { method, params }).then(rpcResult);
 // Skills / Connectors / Plugins catalog shared by the settings pages and the
 // composer Add menu (loaded on demand, refreshed by skills/changed and the
@@ -4323,7 +4323,7 @@ function App({ side = 0, initialSession = null }) {
   // 0.3 → 0.2 port (code lane, wF `Yt`): the message send in flight ({text}), set while send() runs a turn.
   const sendInFlight = useRef(null);
   async function send({ priority } = {}) {
-    if (boot?.account?.deepseek && !boot.account.account) return; // R02: no DeepSeek key → no thread/turn (composer warning); the draft stays.
+    if (boot?.account?.deepseek && !boot.account.account) return; // R02: no Kyro key → no thread/turn (composer warning); the draft stays.
     // R4e-envbranch home-15 review (cc43287c9 gh holdSubmit, c227f4d5e OP pt.current): a Home submit while the draft's
     // start-branch check runs is held; the effect after selectBranch releases or drops it.
     if (holdStartWhileBranchCheck({ current, pending: startBranchCheckPending(), priority, key: heldStartKeyNow(), heldStart, bumpHeldStart })) return;
@@ -4741,7 +4741,7 @@ function App({ side = 0, initialSession = null }) {
     const origin = currentRef.current, old = sessions.find((thread) => thread.id === origin);
     if (!origin || !old || old.archived) { clearCommand(); if (origin) navigate(null); return; }
     if (state.active[origin] || running || sending || operationPending(state.operations?.[origin]) || actionLock.current.has(origin)) throw new Error(t("Wait for the current task to finish or stop it"));
-    if (!boot?.connected) throw new Error(t("Reconnect to DeepSeek first"));
+    if (!boot?.connected) throw new Error(t("Reconnect to Kyro first"));
     actionLock.current.add(origin);
     try {
       const startParams = {
@@ -4785,7 +4785,7 @@ function App({ side = 0, initialSession = null }) {
     // The same session preconditions as a built-in session command (commandUnavailable).
     if (!current) { setError(t("Open a session first")); return; }
     if (session?.archived) { setError(t("Restore this archived session first")); return; }
-    if (!commandContext.connected) { setError(t("Reconnect to DeepSeek first")); return; }
+    if (!commandContext.connected) { setError(t("Reconnect to Kyro first")); return; }
     if (loading) { setError(t("Wait for the session to load")); return; }
     // codeDesktop/commands/execute carries no input items: staged files would silently not go with it.
     if (attachments.length) { setError(t("/{command} can’t take attachments. Remove them, or send them in a message.", { command: entry.name })); return; }
@@ -4841,7 +4841,7 @@ function App({ side = 0, initialSession = null }) {
       if (currentRef.current === origin) setDraft((value) => value === sourceDraft ? "" : value);
       else clearStashedDraft(origin, sourceDraft);
       if (result?.kind === "error") notice(result.text || t("/{command} didn’t finish.", { command: entry.name }), { variant: "warning" });
-      else if (feedback && boot?.config?.deepseekFeedbackSharing !== true) notice(t("Feedback saved on this computer. To send it to DeepSeek, turn on Share feedback with DeepSeek in Settings › Code › Privacy."));
+      else if (feedback && boot?.config?.deepseekFeedbackSharing !== true) notice(t("Feedback saved on this computer. To send it to Kyro, turn on Share feedback with Kyro in Settings › Code › Privacy."));
       else if (result?.text) notice(result.text);
     } catch (e) { setError(e.message); }
   }
@@ -6797,7 +6797,7 @@ function App({ side = 0, initialSession = null }) {
             <SourceMenu.Item icon="UsageGaugeMiddle" data-testid="user-menu-usage" onClick={() => setSettings("usage")}>{t("Usage")}</SourceMenu.Item>
             {/* shared-21 $B :16218-16227: Language (Globe, user-menu-language) opens "Choose your language". */}
             <SourceMenu.Item icon="Globe" data-testid="user-menu-language" onClick={() => setLanguagePicker(true)}>{t("Language")}</SourceMenu.Item>
-            {boot?.account?.deepseek && <SourceMenu.Item icon="Key" data-testid="user-menu-deepseek-key" onClick={() => setSettings("preferences")}>{t("DeepSeek API key")}</SourceMenu.Item>}
+            {boot?.account?.deepseek && <SourceMenu.Item icon="Key" data-testid="user-menu-deepseek-key" onClick={() => setSettings("preferences")}>{t("Kyro API key")}</SourceMenu.Item>}
             <SourceMenu.Separator />
             <SourceMenu.Item icon="Scroll" onClick={() => setWhatsNew(true)}>{t("View changelog")}</SourceMenu.Item>
             <SourceMenu.Submenu>
@@ -7320,7 +7320,7 @@ function App({ side = 0, initialSession = null }) {
       editable={!session?.archived && !(backgroundSpawns > 0 && !current)}
       canSubmit={!!boot?.connected && !loading}
       // Enter while sending is gated: say why under the composer (still starting, or a session loading).
-      connectingHint={!boot?.connected && (loading || !initSettled) ? t("Still connecting to DeepSeek. Try again in a moment.")
+      connectingHint={!boot?.connected && (loading || !initSettled) ? t("Still connecting to Kyro. Try again in a moment.")
         : boot?.connected && loading ? t("Wait for the session to load") : undefined}
       // Escape belongs to the topmost local layer (the window handler above) before it stops a turn.
       // A pending approval, plan or question card claims it too: Esc answers the card (Deny, Revise…) through
@@ -7344,7 +7344,7 @@ function App({ side = 0, initialSession = null }) {
       // A DeepSeek core without a key: the warning row stands in for the sign-in gate (send() refuses), and
       // its Add key opens the same key step as the home key card's.
       warning={boot !== null && boot?.connected === false && !loading ? t("Connection to {core} lost.", { core: coreName(boot?.core) })
-        : boot?.connected && boot.account?.deepseek && !boot.account.account ? t("Add a DeepSeek API key to start a session.")
+        : boot?.connected && boot.account?.deepseek && !boot.account.account ? t("Add a Kyro API key to start a session.")
         : signInRequired ? t("Sign in to {name} to start a session.", { name: signInPrompt.name }) : undefined}
       // A missing sign-in's action is the sign-in itself (send() starts it too); a missing DeepSeek key's is
       // Add key, setup's Connect a model step like the home key card's (it saves the key and restarts the
@@ -7799,8 +7799,8 @@ function App({ side = 0, initialSession = null }) {
                       {boot?.connected && boot.account?.deepseek && !boot.account.account && (
                         <div className="sh-card is-outline connection-card" data-testid="deepseek-key-card">
                           <div className="connection-card-copy">
-                            <span className="connection-card-title">{t("Add your DeepSeek API key")}</span>
-                            <span className="connection-card-body">{t("Choose Add key and paste your key to start. A key saved in DeepSeek Harness or set as DEEPSEEK_API_KEY also works; refresh after adding one there.")}</span>
+                            <span className="connection-card-title">{t("Add your Kyro API key")}</span>
+                            <span className="connection-card-body">{t("Choose Add key and paste your key to start. A key saved in Kyro Harness or set as DEEPSEEK_API_KEY also works; refresh after adding one there.")}</span>
                           </div>
                           {/* Add key reopens setup's Connect a model step (it saves the key and restarts the core), which
                               'Set up later' otherwise leaves unreachable. */}
@@ -7812,7 +7812,7 @@ function App({ side = 0, initialSession = null }) {
                         </div>
                       )}
                       {/* The running core's sign-in (account-label-model coreSignInPrompt): Codex's ChatGPT sign-in starts
-                          here; a bridge core's sign-ins and keys are in Settings › Account. The DeepSeek core never asks. */}
+                          here; a bridge core's sign-ins and keys are in Settings › Account. The Kyro core never asks. */}
                       {signInPrompt && (
                           <div className="sh-card is-outline connection-card" data-testid="core-sign-in-card" data-core-sign-in={signInPrompt.action}>
                             <div className="connection-card-copy">
@@ -8149,7 +8149,7 @@ function App({ side = 0, initialSession = null }) {
                     {t("Settings")}
                   </button>
                 </header>
-                <p>{t("Configure your local DeepSeek environment and workspace.")}</p>
+                <p>{t("Configure your local Kyro environment and workspace.")}</p>
               </div>
             )}
           </div>

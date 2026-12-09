@@ -1,8 +1,8 @@
 // zh-CN: 0.3 → 0.2 Code page port (notices lane). Keys are the exact English source strings.
 export default {
   // Sleep notice (sleep-notice-model.mjs).
-  "DeepSeek was interrupted when your computer went to sleep.": "电脑进入睡眠，DeepSeek 的工作被打断了。",
-  "DeepSeek was working on this when your computer went to sleep at {time} and hasn’t made progress since it woke up.": "电脑在 {time} 进入睡眠时 DeepSeek 正在处理这个会话，唤醒后一直没有进展。",
+  "Kyro was interrupted when your computer went to sleep.": "电脑进入睡眠，Kyro 的工作被打断了。",
+  "Kyro was working on this when your computer went to sleep at {time} and hasn’t made progress since it woke up.": "电脑在 {time} 进入睡眠时 Kyro 正在处理这个会话，唤醒后一直没有进展。",
   "Continuing…": "正在继续…",
   "My computer went to sleep while you were working. Please continue from where you left off.": "你工作时我的电脑进入了睡眠。请从中断的地方继续。",
   // Usage notice live countdown (electron/usage-model.mjs usageResetLiveText).

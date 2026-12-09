@@ -122,10 +122,10 @@ export function SourceHarnessSettings({ config, boot, engine, busy, desktopCall,
   const restart = (id = 'harness-restart') => act(id, restartAndRead);
 
   if (!harness && !connected && !state && !loadError) return <p className="ss-connection-notice hs-notice" role="status">{t('Loading the Harness profile…')}</p>;
-  if (!harness) return <p className="ss-connection-notice hs-notice" role="status">{t('Harness plugins, hooks and profile overlays apply with DeepSeek Harness.')}</p>;
+  if (!harness) return <p className="ss-connection-notice hs-notice" role="status">{t('Harness plugins, hooks and profile overlays apply with Kyro Harness.')}</p>;
   if (loadError && !state) return <p className="ss-connection-notice hs-notice" role="alert">{t('Couldn’t read the Harness profile.')} {loadError}</p>;
   if (!state) return <p className="ss-connection-notice hs-notice" role="status">{t('Loading the Harness profile…')}</p>;
-  if (state.unsupported) return <p className="ss-connection-notice hs-notice" role="status">{t('This core doesn’t report its Harness profile. Update DeepSeek Harness to manage plugins here.')}</p>;
+  if (state.unsupported) return <p className="ss-connection-notice hs-notice" role="status">{t('This core doesn’t report its Harness profile. Update Kyro Harness to manage plugins here.')}</p>;
 
   const view = harnessView(state);
   const disabled = busy || working !== null;
@@ -144,7 +144,7 @@ export function SourceHarnessSettings({ config, boot, engine, busy, desktopCall,
     settingRow('harness-app-overlay', t('App overlay'), t('The changes made on this page, kept in overlay.patch.yml.'), button('harness-app-overlay', t('Open app overlay'), () => op('harness-app-overlay', { op: 'open-folder', which: 'app' }))),
     settingRow('harness-overlay-enabled', t('Use overlays'), t('Start the core with the app overlay and your profile patch. Turn off to start with the shipped profile only.'),
       <SourceSwitch label={t('Use overlays')} checked={prefs.overlayEnabled} disabled={disabled} onChange={value => act('harness-overlay-enabled', async () => { await onSave({ harnessProfile: { ...prefs, overlayEnabled: value } }); return call({ op: 'sync' }); })}/>),
-    settingRow('harness-restart', t('Restart core'), connected ? t('Restarts the DeepSeek core. Running sessions stop.') : t('The DeepSeek core isn’t running.'), button('harness-restart', t('Restart core'), () => restart())),
+    settingRow('harness-restart', t('Restart core'), connected ? t('Restarts the Kyro core. Running sessions stop.') : t('The Kyro core isn’t running.'), button('harness-restart', t('Restart core'), () => restart())),
     settingRow('harness-reset', t('Reset overlay'), t('Remove every change made on this page.'), button('harness-reset', t('Reset overlay'), () => op('harness-reset', { op: 'reset-overlay' }), { disabled: disabled || view.overlayEmpty })),
   ];
 
@@ -181,7 +181,7 @@ export function SourceHarnessSettings({ config, boot, engine, busy, desktopCall,
         {button('harness-recover-safe', t('Restart without overlay'), () => act('harness-recover-safe', async () => { await onSave({ harnessProfile: { ...prefs, overlayEnabled: false } }); await call({ op: 'sync' }); return restartAndRead(); }))}</div></div>}
     {state.pending && !brokenCore && <div className="hs-banner" role="status"><span>{t('Restart the core to apply your changes.')}</span>{button('harness-banner-restart', t('Restart'), () => restart('harness-banner-restart'))}</div>}
     {state.error && <p className="ss-connection-notice" role="status">{t('Couldn’t read the running profile.')} {state.error}</p>}
-    {!connected && !brokenCore && <p className="ss-connection-notice" role="status">{t('The DeepSeek core isn’t connected. Changes apply when it starts.')}</p>}
+    {!connected && !brokenCore && <p className="ss-connection-notice" role="status">{t('The Kyro core isn’t connected. Changes apply when it starts.')}</p>}
     <SettingsGroup title={PROFILE_TITLE} rows={profileRows} rowErrors={rowErrors}/>
     <SettingsGroup title={t('Plugins and bundles')} rows={pluginRows} rowErrors={rowErrors}>
       {!pluginRows.length && <p className="hs-empty">{t('No plugins reported by the running core.')}</p>}

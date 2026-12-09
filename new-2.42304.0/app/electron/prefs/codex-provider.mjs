@@ -77,7 +77,7 @@ function checkCodexProvider(value, lenient) {
   const mode = input.mode ?? 'openai';
   if (!CODEX_MODES.includes(mode)) throw new Error(t('Choose OpenAI or a custom endpoint.'));
   if (input.wireApi !== undefined && input.wireApi !== CODEX_WIRE_API)
-    throw new Error(t('Codex supports only the Responses API. Add a Chat Completions endpoint as a custom provider on DeepSeek Harness.'));
+    throw new Error(t('Codex supports only the Responses API. Add a Chat Completions endpoint as a custom provider on Kyro Harness.'));
   const baseURL = String(input.baseURL ?? '').trim().replace(/\/+$/, '');
   const error = baseURL || mode === 'custom' ? codexBaseURLError(baseURL) : null;
   if (error && (mode === 'custom' || !lenient)) throw new Error(error);

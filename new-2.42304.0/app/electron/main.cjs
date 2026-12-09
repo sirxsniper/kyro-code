@@ -24,7 +24,7 @@ const { createCoreManager } = require("./core-manager.cjs");
 const { createExtensionPacks } = require("./extension-packs.cjs");
 const { coreName: coreNameOf, coreForEngine, coreById, coreSupports, coreCapabilities, sessionCore, worktreeBranchPrefix } = require("./core-registry.mjs");
 // The assistant's name in the copy (i18n setAssistantName): the chosen core's, DeepSeek by default.
-const chosenAssistant = () => { const core = coreById(config?.core); return (core && core.available !== false && core.assistant) || "DeepSeek"; };
+const chosenAssistant = () => { const core = coreById(config?.core); return (core && core.available !== false && core.assistant) || "Kyro"; };
 const { defaultProfile, normalizeSelection, toolProfilesPatch } = require("./prefs/tool-profiles.mjs");
 const { respondToApproval } = require("./respond-approval.cjs");
 const { createNativeSideChat } = require("./native-side-chat.cjs");

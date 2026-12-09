@@ -2,7 +2,7 @@
 // after "Open links in Browser panel" (checkbox, keepOpen) while the preference key is known and the pane belongs to a
 // local session (cf580efe9 `autoOpenFiles: Y, onAutoOpenFilesChange: ki(Ae, oe)`). The 2.42304.0 sections this generation
 // slices (generated/code-editor/preview-settings-menu.mjs) have no such item, so the host adds it to their sections.
-export const AUTO_OPEN_FILES_LABEL = "Auto-open files DeepSeek writes";
+export const AUTO_OPEN_FILES_LABEL = "Auto-open files Kyro writes";
 
 /** `sections` (the slice's [{header?, items}]) with the item added after the `afterLabel` item, else as its own section
  * ahead of the Cookies one. `option`: {label, checked, onChange} or null (no item). */

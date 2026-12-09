@@ -9,7 +9,7 @@ import { pathBasename } from "./host-path-model.mjs";
 export const COMMIT_TURN_TEXT = "Commit the working tree changes with a sensible message.";
 export const COMMIT_CLEAN_REASON = t("No changes to commit");
 // "DeepSeek" is the assistant-as-actor word t() rewrites to the running core's assistant ("Codex", "GLM", …).
-export const commitRespondingReason = () => t("DeepSeek is working \u2014 wait for the turn to finish");
+export const commitRespondingReason = () => t("Kyro is working \u2014 wait for the turn to finish");
 export const COMMIT_RESPONDING_REASON = commitRespondingReason();
 
 /** cc/lc (5590-5600) + reasons 4930-4960 for a local commit-mode session: the

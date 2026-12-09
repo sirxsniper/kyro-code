@@ -210,15 +210,15 @@ function createQuitGuard({ app, dialog, getWindow = () => null, t, count, countN
       defaultId: 0, cancelId: 1, noLink: true,
     } : {
       type: "warning",
-      message: agent ? t("DeepSeek is still working") : t("Background commands are still running"),
+      message: agent ? t("Kyro is still working") : t("Background commands are still running"),
       detail: [
-        agent && plural(working, "DeepSeek is working in {count} session. Quitting now will interrupt that work.", "DeepSeek is working in {count} sessions. Quitting now will interrupt that work."),
+        agent && plural(working, "Kyro is working in {count} session. Quitting now will interrupt that work.", "Kyro is working in {count} sessions. Quitting now will interrupt that work."),
         withShells > 0 && (agent
-          ? plural(withShells, "Background commands are running in {count} session. Quitting will stop them, even if you wait for DeepSeek.", "Background commands are running in {count} sessions. Quitting will stop them, even if you wait for DeepSeek.")
+          ? plural(withShells, "Background commands are running in {count} session. Quitting will stop them, even if you wait for Kyro.", "Background commands are running in {count} sessions. Quitting will stop them, even if you wait for Kyro.")
           : plural(withShells, "Background commands are running in {count} session. Quitting will stop them.", "Background commands are running in {count} sessions. Quitting will stop them.")),
         terminalNote,
       ].filter(Boolean).join("\n\n"),
-      buttons: [t("Quit anyway"), ...(agent ? [t("Wait for DeepSeek")] : []), t("Cancel")],
+      buttons: [t("Quit anyway"), ...(agent ? [t("Wait for Kyro")] : []), t("Cancel")],
       defaultId: 1, cancelId: agent ? 2 : 1, noLink: true,
     };
     const window = getWindow();

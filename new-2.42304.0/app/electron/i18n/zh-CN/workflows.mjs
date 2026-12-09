@@ -6,8 +6,8 @@ export default {
   // Settings › Code › Dynamic workflows
   'Set by {variable}.': '由 {variable} 设定。',
   'Turned off by your organization’s managed settings.': '已被组织的托管设置关闭。',
-  "Let DeepSeek run many agents in parallel for complex tasks. Uses your limit quickly.": "让 DeepSeek 为复杂任务并行运行多个智能体，用量消耗较快。",
-  'Let DeepSeek write scripts that run many agents in parallel for complex tasks.': '让 DeepSeek 编写脚本，为复杂任务并行运行多个智能体。',
+  "Let Kyro run many agents in parallel for complex tasks. Uses your limit quickly.": "让 Kyro 为复杂任务并行运行多个智能体，用量消耗较快。",
+  'Let Kyro write scripts that run many agents in parallel for complex tasks.': '让 Kyro 编写脚本，为复杂任务并行运行多个智能体。',
   'Workflow engine': '工作流引擎',
   '{core} runs workflows with its own engine and tools. The Tasks pane shows them either way.': '{core} 用自己的引擎和工具运行工作流。两种方式都会显示在任务面板中。',
   'OpenClaude Desktop runs {core}’s workflows: its own workflow tool is hidden from the model.': '由 OpenClaude Desktop 运行 {core} 的工作流：模型看不到它自带的工作流工具。',
@@ -17,7 +17,7 @@ export default {
   'Ultracode keyword trigger': 'Ultracode 关键词触发',
   'Including the keyword “ultracode” in a message opts that turn into a dynamic workflow.': '消息中包含关键词“ultracode”时，该轮对话会使用动态工作流。',
   'Dynamic workflow size': '动态工作流规模',
-  'How many agents a workflow should aim for. A guideline for DeepSeek, not a hard limit.': '工作流应控制在多少个智能体以内。这是给 DeepSeek 的建议，不是硬性上限。',
+  'How many agents a workflow should aim for. A guideline for Kyro, not a hard limit.': '工作流应控制在多少个智能体以内。这是给 Kyro 的建议，不是硬性上限。',
   'Unrestricted': '不限',
   'No size guideline': '不设规模建议',
   'Fewer than 5 agents': '少于 5 个智能体',
@@ -215,7 +215,7 @@ export default {
   // B35: a finished sub-agent's stats footnote (cccc2cf0a zw).
   "1 token": "1 个 Token",
   // v0.3 sync additions
-  "Let DeepSeek write scripts that run many agents in parallel for complex tasks. Workflows can use a lot of your usage limit quickly.": "让 DeepSeek 编写脚本，为复杂任务并行运行多个智能体。工作流可能会很快用掉大量用量额度。",
+  "Let Kyro write scripts that run many agents in parallel for complex tasks. Workflows can use a lot of your usage limit quickly.": "让 Kyro 编写脚本，为复杂任务并行运行多个智能体。工作流可能会很快用掉大量用量额度。",
   "Built-in (default)": "自带（默认）",
   "{level} · {ultracode}": "{level} · {ultracode}",
   "Ultracode isn’t available for this model.": "当前模型不支持 Ultracode。",
@@ -241,7 +241,7 @@ export default {
   "{distro} (WSL)": "{distro}（WSL）",
   "Trust this workspace?": "信任此工作区？",
   "Claude Code may read, write, or execute files in this folder. Only proceed if you trust this workspace.": "Claude Code 可能会读取、写入或执行此文件夹中的文件。仅在你信任此工作区时继续。",
-  "DeepSeek may read, write, or execute files in this folder. Only proceed if you trust this workspace.": "DeepSeek 可能会读取、写入或执行此文件夹中的文件。仅在你信任此工作区时继续。",
+  "Kyro may read, write, or execute files in this folder. Only proceed if you trust this workspace.": "Kyro 可能会读取、写入或执行此文件夹中的文件。仅在你信任此工作区时继续。",
   "Trust workspace": "信任工作区",
   "{count, plural, one {{count, number, ::group-off} more character not shown} other {{count, number, ::group-off} more characters not shown}}": "{count, plural, one {另有 {count, number, ::group-off} 个字符未显示} other {另有 {count, number, ::group-off} 个字符未显示}}",
   "{count, plural, one {{count, number, ::group-off} more character} other {{count, number, ::group-off} more characters}}": "{count, plural, one {另有 {count, number, ::group-off} 个字符} other {另有 {count, number, ::group-off} 个字符}}",

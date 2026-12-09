@@ -12,17 +12,20 @@
   disabled: true
 
 # Shared request recovery for root turns and Workflow children.
+# BUILD-LOCAL: `strategy: claude-code` is a retry strategy of the vendored DeepSeek Harness builds, which are not
+# published (this checkout runs on the published npm builds). Every published @deepseek-ai/dsh-llm validates
+# retryPolicy against {mode, maxRetries, retryableCodes, backoff} and threw `retryPolicy: unknown key "strategy"`,
+# which took both DeepSeek providers down (the core then reported "3 entries did not activate"). The policy keeps its
+# normal mode; only the Claude-Code-compatible retry strategy is left out until the vendor builds are available.
 - id: llm-deepseek
   config:
     retryPolicy:
       mode: normal
-      strategy: claude-code
 
 - id: llm-deepseek-account
   config:
     retryPolicy:
       mode: normal
-      strategy: claude-code
 
 - id: tool-bash
   config:

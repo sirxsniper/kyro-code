@@ -15,7 +15,7 @@ export const THEME_FILE_LIMIT = 256 * 1024;
 const preset = (id, label, fields) => Object.freeze({ id, label, theme: Object.freeze({ ...THEME_DEFAULT, ...fields, preset: id }) });
 export const THEME_PRESETS = Object.freeze([
   preset('default', 'Default', {}),
-  preset('deepseek', 'DeepSeek blue', { accent: '#4d6bfe' }),
+  preset('deepseek', 'Kyro blue', { accent: '#4d6bfe' }),
   preset('clay', 'Clay', { accent: '#d97757' }),
   preset('forest', 'Forest', { accent: '#2f855a' }),
   preset('grape', 'Grape', { accent: '#7c3aed' }),
@@ -38,7 +38,7 @@ export function relativeLuminance(hex) {
 }
 const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 /** WCAG: white text when it reaches 3:1 on the accent (AA for UI components and large text, which keeps
-    mid-tone brand colours like DeepSeek blue on white), otherwise whichever of white/black contrasts more. */
+    mid-tone brand colours like Kyro blue on white), otherwise whichever of white/black contrasts more. */
 export function onAccent(hex) {
   const l = relativeLuminance(hex), white = contrast(l, 1);
   return white >= 3 || white >= contrast(l, 0) ? '#fff' : '#000';

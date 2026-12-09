@@ -415,7 +415,7 @@ export function validateProvider(value) {
   if (!isRecord(value)) throw new Error(t('Invalid provider.'));
   const route = String(value.route ?? '').trim();
   if (!ROUTE.test(route)) throw new Error(t('Provider ids use lowercase letters, digits and - (32 characters at most).'));
-  if (RESERVED_ROUTES.has(route)) throw new Error(t('“deepseek” is reserved for the built-in DeepSeek API. Choose another id.'));
+  if (RESERVED_ROUTES.has(route)) throw new Error(t('“deepseek” is reserved for the built-in Kyro API. Choose another id.'));
   const displayName = String(value.displayName ?? '').trim();
   if (displayName.length > DISPLAY_NAME_MAX || CONTROL.test(displayName)) throw new Error(t('Provider names must be {max} characters or fewer.', { max: DISPLAY_NAME_MAX }));
   const api = value.api ?? PROVIDER_PROTOCOLS[0];

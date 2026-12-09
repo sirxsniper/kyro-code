@@ -15,7 +15,7 @@
 export const SOURCES = Object.freeze([
   { id: 'codex', label: 'Codex', experimental: false },
   { id: 'claude-code', label: 'Claude Code', experimental: false },
-  { id: 'dsh', label: 'DeepSeek Harness', experimental: false },
+  { id: 'dsh', label: 'Kyro Harness', experimental: false },
   // Gemini, Kimi, Qwen, OpenCode and MiMo: parsed from the upstream code that writes their sessions, checked against
   // this machine's pinned versions (sources/<id>.mjs headers). MiniMax Code and ZCode were read from upstream HEAD
   // with no local sessions of the pinned releases to verify against: experimental.

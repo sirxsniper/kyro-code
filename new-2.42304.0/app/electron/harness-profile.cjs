@@ -19,7 +19,7 @@ const path = require("node:path");
 const { coreSupports, coreById } = require("./core-registry.mjs");
 
 const METHOD_NOT_FOUND = -32601;
-const USER_PATCH_EXAMPLE = `# Your own patches for the OpenClaude Desktop DeepSeek core profile.
+const USER_PATCH_EXAMPLE = `# Your own patches for the OpenClaude Desktop Kyro core profile.
 # Applied after the app-owned profile and after Settings › Harness changes;
 # the last write to a row wins. Restart the core (Settings › Harness › Restart
 # core) to apply. A file that fails to parse stops the core from starting:

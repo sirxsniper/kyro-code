@@ -112,7 +112,7 @@ export function useAccountSettings({snapshot,auth,connected,busy,engine,onLogin,
   const refreshButton=<Button size="sm" busy={refreshing} disabled={!connected||!onRefreshAccount||!!((working||active)&&!refreshing)} onClick={()=>run(onRefreshAccount,'refresh')}>{t('Refresh')}</Button>;
   // DeepSeek core: one key row (Refresh, Manage keys); no ChatGPT sign-in, sign-out or device code.
   const plan=accountSettingsPlan(snapshot,{engine});
-  if(plan.kind==='deepseek')return [{id:'account',label:plan.label,description:plan.description,searchText:`DeepSeek account API key ${plan.description} Manage keys Refresh`,control:<div className="ss-account-controls">
+  if(plan.kind==='deepseek')return [{id:'account',label:plan.label,description:plan.description,searchText:`Kyro account API key ${plan.description} Manage keys Refresh`,control:<div className="ss-account-controls">
     {refreshButton}
     <Button size="sm" busy={working==='manage'} disabled={!onOpenExternal||!!(working&&working!=='manage')} onClick={()=>run(()=>onOpenExternal(plan.manageUrl),'manage')}>{t('Manage keys')}</Button>
   </div>,below:alert}];

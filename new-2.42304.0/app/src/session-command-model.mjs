@@ -25,7 +25,7 @@ export const sessionCommands = [
   {id:'fast',label:t('Fast mode'),description:t('Turn fast mode on or off'),argumentHint:'[on|off]',connected:true,idle:true},
   {id:'plan',label:t('Plan mode'),description:t('Switch to plan mode or view this session’s plan'),argumentHint:'[open|<description>]',idle:true},
   {id:'permissions',aliases:['allowed-tools'],label:t('Permission mode'),description:t('Change the permission mode'),idle:true},
-  {id:'resume',aliases:['continue'],label:t('Resume a session'),get description(){return t('Continue a DeepSeek session from this computer, including ones started outside OpenClaude Desktop');},argumentHint:'[search]'},
+  {id:'resume',aliases:['continue'],label:t('Resume a session'),get description(){return t('Continue a Kyro session from this computer, including ones started outside OpenClaude Desktop');},argumentHint:'[search]'},
   {id:'status',label:t('Session status'),description:t('Show this session’s version, model, environment, and account'),session:true,idle:true,icon:'UsageGaugeMiddle'},
   // usage-credits / extra-usage: Claude Code's credit commands open the same page, which shows the core's credits.
   {id:'usage',aliases:['stats','cost','usage-credits','extra-usage','credits'],label:t('Usage'),description:t('Show plan usage, credits and rate limits')},
@@ -77,7 +77,7 @@ export function sessionCommandHint(command, context={}) {
 export function sessionCommandDescription(command, context={}) {
   if(command?.id==='usage'&&context?.perTokenBilling===true)return t('Show the tokens used on this Mac');
   // The list is built when the module loads, before the running core's assistant name is known: /resume names it now.
-  if(command?.id==='resume')return t('Continue a DeepSeek session from this computer, including ones started outside OpenClaude Desktop');
+  if(command?.id==='resume')return t('Continue a Kyro session from this computer, including ones started outside OpenClaude Desktop');
   return command?.description??'';
 }
 export function commandSuggestion(name) {
@@ -225,12 +225,12 @@ export function commandUnavailable(command, context={}) {
   if(command.id==='workflow'&&context.dynamicWorkflows!==true)return t('Enable Dynamic workflows in Code settings first');
   // R3b-tasks: cc43287c9 Enaro/mK/n, the official refusal of /subtask where subtasks don't run.
   if(command.id==='subtask'&&context.subtaskCommand===false)return t('Subtasks aren’t available for this session.');
-  if(command.id==='status'&&context.running)return t('Session info is available when DeepSeek finishes this turn.');
+  if(command.id==='status'&&context.running)return t('Session info is available when Kyro finishes this turn.');
   if(command.id==='fast'&&context.fastAvailable===false)return t('Fast mode is not available for this model');
   if(command.id==='effort'&&context.effortAvailable===false)return t('Reasoning effort is not available for this model');
   if((command.session||command.hasSession)&&!context.current)return t('Open a session first');
   if(command.session&&context.archived)return t('Restore this archived session first');
-  if((command.session||command.connected)&&!context.connected)return t('Reconnect to DeepSeek first');
+  if((command.session||command.connected)&&!context.connected)return t('Reconnect to Kyro first');
   if((command.session||command.idle)&&context.loading)return t('Wait for the session to load');
   if(command.idle&&(context.running||context.sending||context.pending))return t('Wait for the current task to finish or stop it');
   if(['compact','fork','subtask','cd','review','rewind','recap'].includes(command.id)&&!context.hasHistory)return t('Send a message first');

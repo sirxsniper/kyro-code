@@ -95,7 +95,7 @@ function CostBreakdown({cost}) {
 // source; a neutral estimate note for another priced source; none for tokens only.
 function CostFootnote({cost,onOpenLink}) {
  if(cost.source==='deepseek')return <p className="su-footnote">{t(cost.customPrices?CUSTOM_COST_FOOTNOTE:COST_FOOTNOTE)}{' '}{cost.partial&&t('Models without a published price count tokens but no cost.')+' '}
-  {onOpenLink&&cost.usageUrl&&<button type="button" className="su-link" onClick={()=>onOpenLink(cost.usageUrl)}>{t('DeepSeek Platform usage')}</button>}</p>;
+  {onOpenLink&&cost.usageUrl&&<button type="button" className="su-link" onClick={()=>onOpenLink(cost.usageUrl)}>{t('Kyro Platform usage')}</button>}</p>;
  if(!cost.priced)return null;
  return <p className="su-footnote">{t('Costs are estimates from the prices the core records; your provider’s bill is authoritative.')}{cost.partial&&' '+t('Models without a published price count tokens but no cost.')}</p>;
 }
@@ -105,8 +105,8 @@ function CostFootnote({cost,onOpenLink}) {
 export function CostUsage({cost,onOpenLink,onRange,metric='tokens',onMetric}) {
  const used=cost.tiles[0].tokens>0,range=cost.range??30;
  const shown=cost.dailyPriced&&metric==='cost'?'cost':'tokens';
- const empty=range===30?(cost.source==='deepseek'?t('No DeepSeek usage in the last 30 days.'):t('No usage in the last 30 days.'))
-  :(cost.source==='deepseek'?t('No DeepSeek usage in the last {days} days.',{days:range}):t('No usage in the last {days} days.',{days:range}));
+ const empty=range===30?(cost.source==='deepseek'?t('No Kyro usage in the last 30 days.'):t('No usage in the last 30 days.'))
+  :(cost.source==='deepseek'?t('No Kyro usage in the last {days} days.',{days:range}):t('No usage in the last {days} days.',{days:range}));
  return <>
   <div className="su-tiles">{cost.tiles.map(tile=><CostTile key={tile.key} tile={tile} cost={cost}/>)}</div>
   {used&&<CostBreakdown cost={cost}/>}

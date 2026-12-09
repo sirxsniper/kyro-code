@@ -95,7 +95,7 @@ export function settingsMatchRange(text,query) {
 //                      configuration is only the default.
 // reason and mode are display text, already translated (t() on them again is a no-op); mode is null only when the
 // configuration couldn't be read.
-export const DEEPSEEK_SANDBOX_REASON='Set per session with the Mode menu (DeepSeek Harness permission presets).';
+export const DEEPSEEK_SANDBOX_REASON='Set per session with the Mode menu (Kyro Harness permission presets).';
 export const MODE_MENU_SANDBOX_REASON='Set per session with the Mode menu.';
 export function sandboxFacts(configResult,requirementsResult,{engine='codex'}={}) {
  const config=configResult?.config,requirements=requirementsResult?.requirements;
