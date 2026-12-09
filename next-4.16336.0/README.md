@@ -6,8 +6,6 @@
 
 ### A 1:1 open-source recreation of Claude Desktop, running the AI you choose
 
-**English** · [简体中文](README.zh-CN.md)
-
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white)
 ![Cores](https://img.shields.io/badge/cores-DeepSeek%20·%20Codex%20·%20OpenCode%20·%20Antigravity-4D6BFE)
 ![Languages](https://img.shields.io/badge/UI-English%20%2F%20简体中文-D97757)
