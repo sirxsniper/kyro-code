@@ -54,7 +54,7 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-gutter: stable both-edges;
+  scrollbar-gutter: var(--scroller-gutter);
   padding-block: var(--cds-pad-xs);
   background: light-dark(var(--code-theme-light-bg, transparent), var(--code-theme-dark-bg, transparent));
   color: light-dark(var(--code-theme-light-fg, var(--cds-text-primary)), var(--code-theme-dark-fg, var(--cds-text-primary)));

@@ -23,7 +23,7 @@
 .sag-description { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; --source-shimmer-base:var(--cds-text-primary); }
 /* Mt/Tl pane title (shared-12 vm "text-body text-secondary select-none truncate pl-[4px]"). */
 .sag-pane-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--cds-font-size-body); line-height:var(--cds-leading-body); font-weight:var(--cds-font-weight-regular,400); color:var(--cds-text-secondary); user-select:none; }
-.sag-transcript { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; contain:strict; scrollbar-gutter:stable both-edges; padding:var(--cds-pad-lg) var(--cds-pad-lg) 64px; }
+.sag-transcript { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; contain:strict; scrollbar-gutter:var(--scroller-gutter); padding:var(--cds-pad-lg) var(--cds-pad-lg) 64px; }
 .sag-entries { display:flex; flex-direction:column; gap:var(--chat-turn-gap,15px); overflow-wrap:anywhere; }
 .sag-entries > .source-message.source-message { margin:0; }
 .sag-entries .source-user-message { align-self:stretch; }

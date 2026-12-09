@@ -14,6 +14,11 @@
      surfaced as --cds-font-mono). Local rules that read --cds-font-code get
      that same chain; a user Code font overrides both on the root inline. */
   --cds-font-code: var(--cds-font-mono);
+  /* Windows classic scrollbars occupy a real lane, so asking for a gutter on
+     BOTH edges reserves two dead 11px lanes and pushes content off-centre —
+     the Mac look, where overlay scrollbars reserve nothing. One token, flipped
+     to a single `stable` lane in the html[data-platform="win32"] block below. */
+  --scroller-gutter: stable both-edges;
   font-family: var(--cds-font-sans, anthropic-sans), sans-serif;
   color: var(--app-ink);
   background: var(--app-bg);
@@ -573,7 +578,7 @@ html[data-reduce-motion="true"] .dframe-root.sidebar-collapsed[data-peeked] .sou
   overflow-x: hidden;
   padding: 0 max(32px, calc((100% - 768px) / 2));
   scrollbar-width: thin;
-  scrollbar-gutter: stable both-edges;
+  scrollbar-gutter: var(--scroller-gutter);
   /* scrollbar-color: inherited from html (design-system.css:1266-1268); the
      official feed class string (scroll-messages-current.js:63963) sets none. */
 }
@@ -1174,7 +1179,31 @@ html[data-reduce-motion="true"] .spinner {
    before it. */
 html[data-platform="win32"] {
   --win-caption-width: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)));
+  /* one lane, not two: see the --scroller-gutter default above */
+  --scroller-gutter: stable;
+  /* The design system's own UI chain is Mac-first (anthropic-sans/SF). On Windows the
+     fallbacks it lists do not exist, so the app renders in the generic fallback rather
+     than in the platform face. Declared here at html[data-platform] specificity, which
+     is deliberately LOWER than the html[…] .cds-root rule theme-custom-model.mjs emits
+     for a user-picked font — so a font chosen in Settings still wins, and macOS is
+     untouched. */
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, var(--font-anthropic-sans, sans-serif);
+  --cds-font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, var(--font-anthropic-sans, sans-serif);
+  --cds-font-mono: "Cascadia Mono", "Consolas", ui-monospace, var(--font-anthropic-mono, monospace);
 }
+/* The official (generated) chat and home scrollers carry the Tailwind arbitrary class
+   for a two-edge gutter. Their files are not ours to edit, so Windows is corrected
+   where the rule lands instead. */
+html[data-platform="win32"] .\[scrollbar-gutter\:stable_both-edges\] { scrollbar-gutter: stable; }
+/* The first-run drag strip is sized for a macOS traffic-light row (36px, full width). Windows' caption buttons are
+   a 40px overlay in the top-right, so a full-width strip would swallow them: stop short of the caption corner. */
+html[data-platform="win32"] .sob-drag { right: calc(var(--win-caption-width, 138px) + 8px); height: 40px; }
+/* The feed scroller now reserves one lane on Windows; the skeleton that stands in for it must reserve the same
+   lane, or opening a session shifts the column by that lane width. */
+html[data-platform="win32"] .source-transcript-pending > [data-transcript-skeleton] { scrollbar-gutter: stable; }
+/* A 35%-alpha thumb is tuned for an overlay scrollbar that only appears on hover. On Windows the lane is there
+   permanently, so the thumb needs to be readable at rest. */
+html[data-platform="win32"] { scrollbar-color: hsla(var(--border-300) / 60%) transparent; }
 html[data-platform="win32"] .workspace-toolbar.st-toolbar[data-win-caption] .st-inner,
 html[data-platform="win32"] .source-pane-header[data-win-caption] {
   padding-right: calc(var(--win-caption-width) + 8px);

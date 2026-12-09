@@ -4,7 +4,7 @@
 .srp-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-left:4px; font-size:var(--cds-font-size-body); line-height:var(--cds-leading-body); color:var(--cds-text-secondary); user-select:none; }
 .srp-body { flex:1 1 0; min-height:0; display:flex; flex-direction:column; outline:none; }
 .srp-body > .flex { flex:1 1 0; min-height:0; }
-.srp-scroller { flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-gutter:stable both-edges; display:flex; flex-direction:column; gap:var(--cds-gap-md, 12px); padding:10px; }
+.srp-scroller { flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-gutter:var(--scroller-gutter); display:flex; flex-direction:column; gap:var(--cds-gap-md, 12px); padding:10px; }
 .srp-task { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; padding:2px 4px 0; }
 .srp-task-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .srp-task-line { display:flex; align-items:center; gap:6px; min-width:0; }

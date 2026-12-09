@@ -73,15 +73,23 @@ function resolveShell({ override = null, env = process.env, platform = process.p
     if (typeof candidate === "string" && path.isAbsolute(candidate) && !candidate.includes("\0") && isExecutableFile(candidate)) return candidate;
   return "/bin/sh";
 }
-// Windows: an override, PowerShell 7 (pwsh) on PATH, Windows PowerShell, then %ComSpec% (cmd.exe).
+// Windows: the account's own shell wins — %ComSpec% (cmd.exe on a stock install, or whatever the user or their org
+// configured). Candidates are taken only from what the environment actually declares: the old order invented
+// C:\Windows when SystemRoot was absent and probed PowerShell first, so the app chose the shell out from under the
+// user and an empty environment resolved to PowerShell instead of cmd. The last resort is the bare name "cmd.exe",
+// which the spawn resolves through PATH.
 function resolveWindowsShell({ override = null, env = process.env } = {}) {
   const exists = (file) => { try { return fs.statSync(file).isFile(); } catch { return false; } };
-  if (typeof override === "string" && path.isAbsolute(override) && exists(override)) return override;
-  const root = env.SystemRoot || env.SYSTEMROOT || "C:\\Windows";
+  const usable = (file) => typeof file === "string" && !!file && exists(file);
+  if (usable(override) && path.isAbsolute(override)) return override;
+  const root = env.SystemRoot || env.SYSTEMROOT;
   const onPath = (name) => String(env.Path || env.PATH || "").split(";").filter(Boolean).map((dir) => path.join(dir, name)).find(exists);
-  return [onPath("pwsh.exe"), path.join(env.ProgramFiles || "C:\\Program Files", "PowerShell", "7", "pwsh.exe"),
-    path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), env.ComSpec || env.COMSPEC,
-    path.join(root, "System32", "cmd.exe")].find((file) => typeof file === "string" && exists(file)) || "cmd.exe";
+  const candidates = [env.ComSpec || env.COMSPEC, onPath("pwsh.exe")];
+  if (root) {
+    candidates.push(path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"));
+    candidates.push(path.join(env.ProgramFiles || path.join(root, "Program Files"), "PowerShell", "7", "pwsh.exe"));
+  }
+  return candidates.find(usable) || "cmd.exe";
 }
 // The bridges' UTF-8 preamble (harness/packages/*/src/win-process.js POWERSHELL_PREAMBLE, copied: no cross-package
 // import). Without it PowerShell and the programs it runs write the OEM code page (CP936 on Chinese Windows).

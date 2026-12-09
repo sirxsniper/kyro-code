@@ -151,7 +151,13 @@ test('source: the CSS Highlight line mark, the location row and the loading pill
   assert.doesNotMatch(src, /CSS\?\.highlights|source-file-line|source-file-location|Back to files|Opening file…/);
   assert.doesNotMatch(css, /::highlight\(source-file-line\)|\.source-file-location|\.source-file-loading/);
   const viewerCss = fs.readFileSync(path.resolve(import.meta.dirname, '../src/source-file-viewer.css'), 'utf8');
-  assert.match(viewerCss, /\.sfv-scroller \{[^}]*scrollbar-gutter: stable both-edges;/);
+  // The scrollers ask for one gutter token, not a hard-coded value: macOS' overlay scrollbars reserve nothing, so
+  // both edges keep a centred column steady for free, while Windows reserves a real ~11px lane and would pay for
+  // two. Pin the whole mechanism, not just the call site.
+  assert.match(viewerCss, /\.sfv-scroller \{[^}]*scrollbar-gutter: var\(--scroller-gutter\);/);
+  const rootCss = fs.readFileSync(path.resolve(import.meta.dirname, '../src/style.css'), 'utf8');
+  assert.match(rootCss, /--scroller-gutter: stable both-edges;/, 'the default keeps the macOS two-lane centring');
+  assert.match(rootCss, /html\[data-platform="win32"\][\s\S]{0,400}?--scroller-gutter: stable;/, 'Windows reserves one lane');
   assert.match(viewerCss, /\.sfv-line > code \{[^}]*white-space: pre-wrap;\s*overflow-wrap: anywhere;/);
   assert.match(viewerCss, /\.sfv-line\[data-active\] \{\s*background: color-mix\(in srgb, currentColor 8%, transparent\);/);
 });

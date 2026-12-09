@@ -43,11 +43,14 @@ const WINDOWS_EXES = Object.freeze({
   sublime: ["@Sublime Text/sublime_text.exe", "@Sublime Text 3/sublime_text.exe"],
 });
 function windowsEditorExe(editor, { home = os.homedir(), exists = fs.existsSync, env = process.env } = {}) {
-  const local = env.LOCALAPPDATA || path.win32.join(home, "AppData", "Local");
+  // An injected home (a test, a portable profile, a caller that knows the real user folder) must outrank the
+  // ambient %LOCALAPPDATA%, which describes whoever owns this process. Both are still tried, in that order, so a
+  // machine whose LOCALAPPDATA is redirected off the user folder keeps resolving its editors.
+  const locals = [...new Set([path.win32.join(home, "AppData", "Local"), env.LOCALAPPDATA].filter(Boolean))];
   for (const entry of WINDOWS_EXES[editor.type] || []) {
     const candidates = entry.startsWith("@")
       ? [env.ProgramFiles, env["ProgramFiles(x86)"]].filter(Boolean).map((dir) => path.win32.join(dir, entry.slice(1)))
-      : [path.win32.join(local, entry)];
+      : locals.map((local) => path.win32.join(local, entry));
     const found = candidates.find((file) => exists(file));
     if (found) return found;
   }

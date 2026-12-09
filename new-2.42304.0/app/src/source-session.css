@@ -844,7 +844,7 @@ html[data-reduce-motion="true"] .source-user-attachment-picture { transition: no
   /* panes-tile-current.js:15944 diff scroller: [scrollbar-gutter:stable_both-edges].
      .source-diff itself is overflow: visible (source-diff.css), so only this
      real scroller reserves the classic lane. */
-  scrollbar-gutter: stable both-edges;
+  scrollbar-gutter: var(--scroller-gutter);
 }
 .source-diff {
   overflow: auto;
