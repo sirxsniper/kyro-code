@@ -1,111 +1,115 @@
-<div align="center">
+# Kyro
 
-<img src="next-4.16336.0/docs/images/logo.png" alt="OpenClaude Desktop logo" width="128" height="128">
+**A private AI agent that does the work, on your own machine.**
 
-# OpenClaude Desktop
+Kyro is a Windows desktop application built by **WebDNS**. You give it an objective — ship a page, fix a red CI run, audit forty files, read a contract, refactor a module — and it plans the work, executes it against your real files, shell and browser, verifies the result, and hands back something finished.
 
-### A 1:1 open-source recreation of Claude Desktop, running the AI you choose
+It is not a chat window with a file picker bolted on. Kyro runs in a workstation: a sandboxed filesystem, a real PowerShell/`cmd` terminal over ConPTY, a Chromium it can drive and inspect, a preview pane you both look at, and a live task list you can watch it work through.
 
-**English** · [简体中文](README.zh-CN.md)
+- **Model:** Kyro-1M, a private 1M-token-context model served by WebDNS over the **Skynest** endpoint. Point it at any other provider if you prefer.
+- **Licence:** MIT. See [Credits & licence](#credits--licence).
+- **Status:** ships and runs on Windows 10/11 x64. This is a Windows fork of a Mac-first project — see [Windows support](#windows-support).
 
-![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?logo=apple&logoColor=white)
-![Cores](https://img.shields.io/badge/cores-DeepSeek%20·%20Codex%20·%20OpenCode%20·%20Antigravity-4D6BFE)
-![Languages](https://img.shields.io/badge/UI-English%20%2F%20简体中文-D97757)
-[![MIT License](https://img.shields.io/badge/license-MIT-2EA44F)](LICENSE)
+---
 
-<br>
+## What Kyro does
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="next-4.16336.0/docs/images/session-dark-en.png">
-  <img src="next-4.16336.0/docs/images/session-en.png" alt="OpenClaude Desktop" width="100%">
-</picture>
+**Agentic execution.** Decomposes an objective into a visible task list, then runs `act → observe → correct` until the exit condition holds. Long-running commands move to the background instead of blocking; failures get investigated, not blindly retried.
 
-</div>
+**Plan mode and approvals.** Kyro can read everything and commit to nothing until you approve the approach. Destructive or irreversible actions — deletes, moves outside the workspace, pushes, sends — stop at an approval card that shows the resolved target.
 
-<br>
+**Guarded reach.** File writes are confined to the workspace you grant. Wider access is a one-shot, per-command escalation you approve, not a standing permission.
 
-## What it is
+**Code intelligence.** Repository comprehension, cross-file refactors, test triage, scoped diffs. It searches content and paths before editing, and reads a file before changing it.
 
-The official Claude Desktop Code interface, recreated 1:1. Not a look-alike: the components are sliced out of the official app by generators and run as they are, with a thin host layer that lets them drive other AI cores.
+**One million tokens of context.** The whole project, the ticket history, the annotated document — in a single pass, rather than a fragment guessed at.
 
-- **Same UI, same behavior**: sidebar, composer and environment bar, transcript (working line, tool rows, diffs), task list and next-step box, session rail with the Context breakdown, settings, menus and shortcuts.
-- **Same features**: permission modes, plans, side chats, routines, dynamic workflows, terminal, preview, files and changes panes, MCP, skills, plugins and hooks.
-- **Your AI**: DeepSeek Harness (built in), Codex, OpenCode, Antigravity, or any OpenAI-compatible endpoint. Per-model display names, context windows and image input.
-- **No Claude account**: pay your provider directly. Settings and history stay on your Mac.
+**Terminals and preview.** Real shells via node-pty/ConPTY, a preview pane for dev servers, and in-app verification: console messages, network requests, computed styles, screenshots at other viewport sizes.
 
-## Versions
+**Parallel subagents and workflows.** Fan focused work out to independent agents with phases, concurrency limits and a spend ceiling, and merge structured results.
 
-| Folder | UI | Recreated from |
-|---|---|---|
-| [`next-4.16336.0/`](next-4.16336.0/) | Next UI (v0.3, in development: not every area is restored yet; [0.3.2 release](https://github.com/oleyyu/OpenClaudeDesktop/releases/tag/v0.3.2)) | Claude Desktop 4.16336.0 |
-| [`new-2.42304.0/`](new-2.42304.0/) | **New UI** (recommended) | Claude Desktop 2.42304.0 |
-| [`old-2.31226.0/`](old-2.31226.0/) | Old UI (0.2.186, before Claude 2.1.302 / October 16) | Claude Desktop 2.31226.0 |
+**MCP, skills, plugins, hooks.** Attach tool servers, teach routines, extend the agent without forking it.
 
-Each folder is a complete source tree. Run the commands below inside the one you pick.
+**Everything else in the app.** Permission modes, side chats, session rail with a context breakdown, files and changes panes, goal persistence, chapter markers, a command palette, and an English / 简体中文 interface.
 
-## Screenshots
+## Models and providers
 
-<table>
-  <tr>
-    <td width="50%"><img src="next-4.16336.0/docs/images/home-en.png" alt="Home"></td>
-    <td width="50%"><img src="next-4.16336.0/docs/images/session-dark-en.png" alt="Dark mode"></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="next-4.16336.0/docs/images/slash-commands-en.png" alt="Slash commands"></td>
-    <td width="50%"><img src="next-4.16336.0/docs/images/settings-models-en.png" alt="Models"></td>
-  </tr>
-</table>
+Kyro is provider-neutral by design. The built-in core connects to your Skynest endpoint; the app also ships presets for **GLM, Kimi, Qwen, MiniMax, MiMo, Claude, OpenAI, Gemini, OpenRouter** and any OpenAI-compatible custom endpoint.
 
-## Core features
+API keys and base URLs live in **Settings › Models** — in the app's own settings store, never in a conversation. You pay your provider directly; there is no Kyro account and no subscription.
 
-<table>
-  <tr>
-    <td width="50%"><img src="next-4.16336.0/docs/images/workflow-en.png" alt="Dynamic Workflow"><br><b>Dynamic Workflow</b>: phases and agents, live in Background tasks</td>
-    <td width="50%"><img src="next-4.16336.0/docs/images/task-list-en.png" alt="Task list"><br><b>Task list</b> and the working line with the running tool</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="next-4.16336.0/docs/images/next-step-en.png" alt="Next step"><br><b>Next step</b> box at the end of a turn</td>
-    <td width="50%"><img src="next-4.16336.0/docs/images/context-en.png" alt="Context"><br><b>Context</b> breakdown in the session rail</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="next-4.16336.0/docs/images/approval-en.png" alt="Approval"><br><b>Approval</b> card for a command</td>
-    <td width="50%"><img src="next-4.16336.0/docs/images/side-chat-en.png" alt="Side chat"><br><b>/btw</b> side chat next to the session</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="next-4.16336.0/docs/images/changes-en.png" alt="Changes"><br><b>Changes</b> pane with the session diff</td>
-    <td width="50%"><img src="next-4.16336.0/docs/images/model-effort-dark-en.png" alt="Effort"><br>Model menu with the <b>Effort</b> submenu (dark)</td>
-  </tr>
-</table>
+Per model you can set a display name, context window, image-input support and effort level (`low` / `high` / `max`).
 
-## Install
+## Windows support
 
-You need a Mac with Apple silicon, [Node.js](https://nodejs.org) 22.19 or newer (`brew install node`) and an API key for your provider ([DeepSeek](https://platform.deepseek.com/api_keys) is the default).
+The upstream project this fork began from targets macOS. These Windows-specific defects are **fixed and covered by the project's own tests**:
 
-```bash
-git clone https://github.com/oleyyu/OpenClaudeDesktop.git
-cd OpenClaudeDesktop/new-2.42304.0/harness && npm install
-cd ../app && npm install
-npm run package
+| Fixed | Effect you can see |
+|---|---|
+| Shell preference | Terminal tabs and Monitors use your `%ComSpec%` default instead of being forced into PowerShell |
+| Editor discovery | Editor lookup honours the requested user folder rather than the ambient `%LOCALAPPDATA%` |
+| Typography | Segoe UI Variable / Cascadia are declared for Windows, below the specificity of a font you choose in Settings |
+| Scrollbar layout | One reserved lane on Windows instead of two, so centred columns stop sitting off-centre |
+| Window caption | The first-run drag strip and the transcript skeleton stop colliding with the Windows caption buttons |
+| First paint | `data-platform="win32"` is set before styles apply, so Windows no longer renders one macOS-styled frame |
+| **Build pipeline** | Generators wrote host-separated paths into committed manifests, so `prepare:ui` and `npm run build` **could not pass on Windows at all**. They now exit 0 |
+
+**Still macOS-only on Windows today:** Computer Use (native accessibility module), voice dictation, Office/PDF document conversion, "Record a skill", the Chrome extension bridge, and keep-awake during long runs. These are listed honestly because otherwise they silently do nothing on Windows.
+
+## Requirements
+
+- Windows 10 or 11, x64.
+- Node.js 22.19 or newer for development (24.x is what this fork is built and tested with).
+- An API key for whichever model provider you choose.
+
+## Building from source
+
+This repository contains the **source**, not the complete build inputs. The design-system CSS, fonts and icon assets under `reference/` and `app/public/assets/v1/` are **not committed** — a fresh clone therefore will not build until you provide them. That is inherited from upstream, not an omission here.
+
+```powershell
+cd new-2.42304.0/harness ; npm install
+cd ../app               ; npm install
+npm run build                           # prepare:ui (generator verification) + vite build
+node scripts/package-win-local.mjs      # -> ../releases/OpenClaude Desktop-win32-x64
+node scripts/install-win-local.mjs      # -> %LOCALAPPDATA%\Programs\... + Start Menu / Desktop shortcut
 ```
 
-The app lands in `OpenClaudeDesktop/new-2.42304.0/releases/OpenClaude Desktop-darwin-arm64/`; drag it into Applications. To try it without packaging, run `npm run build && npm start` in `app/`.
+`install-win-local.mjs` replaces a previous install of its own making; it refuses to touch anything else at the target path. Close the app before running it — deleting a running install partway is how you end up with neither copy.
 
-> Building needs the `reference/` assets (fonts, icons), which aren't in this repository. In mainland China, `npm config set registry https://registry.npmmirror.com` speeds up `npm install`.
+Tests: `npm test` in both `app/` and `harness/`.
 
-On first launch, pick a core and connect a model (an official API key, or any endpoint's base URL and key). Change it later in **Settings › Models**.
+## Repository layout
 
-## FAQ
+| Path | What it is |
+|---|---|
+| `new-2.42304.0/` | **The shipped UI.** What the installed Windows app (0.2.189) is built from |
+| `next-4.16336.0/` | Next-generation UI, in development; not every area is restored |
+| `old-2.31226.0/` | The previous UI (0.2.186), kept for reference |
+| `…/app/` | Electron 44 + React 19 + Vite 8 renderer and main process |
+| `…/harness/` | The agent core that speaks to model providers |
+| `…/app/src/generated/` | UI components produced by the generators in `app/scripts/extract-*.mjs` — regenerate, don't hand-edit |
 
-- **The core never connects**: usually Node.js is older than 22.19. Run `node -v`, then `brew upgrade node`.
-- **What does it cost?** The app is free; you pay your provider for what you use (Settings › Usage).
-- **Where is my data?** On your Mac: `~/Library/Application Support/OpenClaude Desktop/` and, for DeepSeek, `~/.dsh/`. Only the conversation goes to the provider you chose.
+## Data and privacy
 
-## For contributors
+Everything stays on your machine: settings, sessions and history under `%APPDATA%\OpenClaude Desktop`, and the agent core's state under `~/.dsh`. Only the conversation you start is sent to the provider you configured. There is no telemetry endpoint and no account.
 
-`app/` is the Electron + React app (official components in `app/src/generated/`, one generator per area in `app/scripts/extract-*.mjs`); `harness/` connects the cores. Tests: `npm test` in `app/` and in `harness/`.
+## Troubleshooting
 
-## License
+- **Terminal won't open / no ConPTY** — check that `node_modules/node-pty/prebuilds/win32-x64` survived packaging; it must sit unpacked beside `app.asar`.
+- **UI falls back to a serif font** — the Windows font tokens were overridden by a custom theme; check Settings › Appearance.
+- **The app launches but a feature is missing** — see [Windows support](#windows-support); macOS-only features are gated out, not broken.
 
-[MIT](LICENSE).
+## Roadmap
 
-> **Disclaimer**: OpenClaude Desktop is an unofficial community project, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic, used only to describe the interface.
+1. Finish the Windows pass: keep-awake via `powerSaveBlocker`, a Quick Entry hotkey, a Windows Chrome native-host registration, and process-tree teardown that stops orphaned cores.
+2. Protect Windows system roots in the folder policy — today the protected-root list is POSIX-shaped, so `C:\Windows`, `Program Files` and `NTUSER.DAT` are not covered.
+3. Make the whole test suite portable, so Windows changes can be validated instead of eyeballed.
+4. Port, or clearly gate, the macOS-only features listed above.
+
+## Credits & licence
+
+MIT © 2026 oleyyu / FuckAssropic — see [LICENSE](LICENSE). Third-party notices and licence texts are preserved in `app/build/editor-notices/` and `app/public/third-party/` and are part of this distribution.
+
+This repository is **WebDNS's Windows and Kyro fork of [oleyyu/OpenClaudeDesktop](https://github.com/oleyyu/OpenClaudeDesktop)**, which is itself an unofficial, community recreation of the Claude Desktop interface. Kyro's agent core is the open-source DeepSeek Harness, rebranded in this product as Kyro and configured against the Skynest endpoint.
+
+Kyro and OpenClaude Desktop are **not affiliated with, endorsed by, or sponsored by Anthropic**. "Claude" is a trademark of Anthropic and is named only to describe the interface this project recreates. Model, provider and vendor names are trademarks of their respective owners and are used solely to identify them.
