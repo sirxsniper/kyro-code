@@ -128,7 +128,7 @@ export async function extractBtwArchive({ check = false } = {}) {
     });
     // A declaration's own namespace reads are rebuilt just before it, after the members it maps to were emitted.
     blocks.push(`// ${spec.file}`, ...preludes.map(p => `// ${p.namespace} = require("./${p.file}")\n${p.text}`), ...texts);
-    manifest.sources.push({ file: path.relative(root, path.join(source, spec.file)), sourceSha256: sha(chunk.bytes), bindings: spec.bindings,
+    manifest.sources.push({ file: path.relative(root, path.join(source, spec.file)).split(path.sep).join('/'), sourceSha256: sha(chunk.bytes), bindings: spec.bindings,
       ...(preludes.length ? { namespaces: Object.fromEntries(preludes.map(p => [p.namespace, { file: p.file, members: p.members }])) } : {}) });
   }
   const exports = `export { ${Object.entries(exported).map(([local, name]) => `${local} as ${name}`).join(', ')} };`;

@@ -238,7 +238,7 @@ async function extractMain() {
   // Every slice survives byte-for-byte in the output.
   for (const [name, slice] of Object.entries(sliced)) if (!text.includes(slice)) throw Error(`${target}: ${name} is not verbatim`);
   const manifest = { referenceVersion, referenceSnapshot, generator: 'scripts/extract-visualize.mjs', output: `electron/generated/visualize/${target}`,
-    source: path.relative(root, path.join(mainSource, file)), sourceSha256: sha(bytes),
+    source: path.relative(root, path.join(mainSource, file)).split(path.sep).join('/'), sourceSha256: sha(bytes),
     bindings: [...pure.map(spec => ({ ...spec, scope: 'module' })), ...hostBound.map(spec => ({ ...spec, scope: 'bindImagineServer' }))]
       .map(({ name, kind, as, scope, features, counts }) => ({ name, kind, as, scope, sha256: sha(sliced[name]), length: sliced[name].length, features, ...(counts ? { counts } : {}) })),
     deadCalls, dropped: dropped.map(entry => entry.what), hostParams, allowedGlobals, callers, sha256: sha(text) };

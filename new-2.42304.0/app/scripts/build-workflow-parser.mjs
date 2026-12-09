@@ -44,7 +44,7 @@ try {
   const sources = [];
   for (const file of Object.keys(chunk.modules).sort()) {
     if (file.startsWith('\0')) continue;
-    sources.push({ path: path.relative(workspace, file), sha256: hash(await fs.readFile(file)) });
+    sources.push({ path: path.relative(workspace, file).split(path.sep).join('/'), sha256: hash(await fs.readFile(file)) });
   }
   await fs.mkdir(path.join(target, 'notices'), { recursive: true });
   const require = createRequire(path.join(vendor, 'packages/workflow', relative.split('/')[0], 'package.json'));

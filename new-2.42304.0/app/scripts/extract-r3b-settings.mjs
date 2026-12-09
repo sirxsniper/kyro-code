@@ -300,7 +300,7 @@ async function extractMain() {
   babel.traverse(parsed, { Program(p) { globals = Object.keys(p.scope.globals).filter(name => !['require', 'module'].includes(name)); } });
   if (globals.length) throw Error(`${electronTarget}: unbound ${globals.join(', ')}`);
   const manifest = { referenceVersion, referenceSnapshot, generator: 'scripts/extract-r3b-settings.mjs', output: electronTarget,
-    source: path.relative(root, path.join(mainSource, main.file)), sourceSha256: sha(bytes), binding: main.binding, exportedAs: main.exportedAs,
+    source: path.relative(root, path.join(mainSource, main.file)).split(path.sep).join('/'), sourceSha256: sha(bytes), binding: main.binding, exportedAs: main.exportedAs,
     bindingSha256: sha(fn.text), namespaces: Object.fromEntries(Object.entries(main.namespaces).map(([n, w]) => [n, { require: w.require, members: w.members }])),
     callers: main.callers, sha256: sha(text) };
   return { [electronTarget]: text, [electronManifest]: JSON.stringify(manifest, null, 2) + '\n' };

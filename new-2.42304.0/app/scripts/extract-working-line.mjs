@@ -686,7 +686,7 @@ export async function runSlicer(cfg, { check = false, dryRun = false } = {}) {
     if (explore && process.env.WORKING_LINE_EXPLORE_WRITE) for (const [name, content] of Object.entries(files)) { const to = path.join(process.env.WORKING_LINE_EXPLORE_WRITE, name.replace(/^auto:/, 'auto-')); await fs.mkdir(path.dirname(to), { recursive: true }); await fs.writeFile(to, content); }
     for (const m of manifest.modules) console.log(`${m.target.padEnd(24)} ${String(m.bindings.length).padStart(3)} bindings, imports ${m.imports.length}, held copies ${m.heldByViewTabs.length}`);
   } else if (check) {
-    const present = (await fs.readdir(output, { recursive: true }).catch(() => [])).filter(name => name !== 'public-assets').sort(), expected = Object.keys(files).sort();
+    const present = (await fs.readdir(output, { recursive: true }).catch(() => [])).map(name => String(name).split(path.sep).join('/')).filter(name => name !== 'public-assets').sort(), expected = Object.keys(files).sort();
     if (JSON.stringify(present) !== JSON.stringify(expected)) throw Error(`${areaName} output set changed: ${present.join(',')}. Run scripts/${generator}.`);
     for (const [name, content] of Object.entries(files)) {
       const on = await fs.readFile(path.join(output, name));

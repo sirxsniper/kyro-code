@@ -184,7 +184,7 @@ export async function extractR4ePreview({ check = false } = {}) {
     messages: Object.fromEntries(messageCode.map((message) => [message.name, { from: 'C4i', sha256: message.sha256 }])),
     globals: assertClosed(out), hostCalls: hostCalls(out), callSites: anchors, sha256: sha(out),
   };
-  const manifest = { referenceVersion, referenceSnapshot, generator: 'scripts/extract-r4e-preview.mjs', source: path.relative(root, path.join(source, chunkFile)), sourceSha256: sha(chunk.bytes), targets: { [outputName]: entry } };
+  const manifest = { referenceVersion, referenceSnapshot, generator: 'scripts/extract-r4e-preview.mjs', source: path.relative(root, path.join(source, chunkFile)).split(path.sep).join('/'), sourceSha256: sha(chunk.bytes), targets: { [outputName]: entry } };
   const files = new Map([[outputName, out], [manifestName, JSON.stringify(manifest, null, 2) + '\n']]);
   if (check) {
     for (const [name, content] of files) {

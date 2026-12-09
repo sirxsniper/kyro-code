@@ -170,7 +170,7 @@ async function extractMain() {
   for (const [name, members] of Object.entries(reads))
     if (JSON.stringify(members) !== JSON.stringify(hostParams[name])) throw Error(`${target}: ${name} reads ${members.join(', ')}, expected ${hostParams[name].join(', ')}`);
   const manifest = { referenceVersion, referenceSnapshot, generator: 'scripts/extract-r4e-zoom.mjs', output: target,
-    source: path.relative(root, path.join(mainSource, file)), sourceSha256: sha(bytes),
+    source: path.relative(root, path.join(mainSource, file)).split(path.sep).join('/'), sourceSha256: sha(bytes),
     bindings: [...pure.map(spec => ({ ...spec, scope: 'module' })), ...hostBound.map(spec => ({ ...spec, scope: 'bindZoomMenu' }))]
       .map(({ name, kind, scope, features }) => ({ name, kind, scope, sha256: sha(sliced[name]), features })),
     exportsAs, boundAs, hostParams, callers: Object.fromEntries(Object.entries(callers).map(([name, spec]) => [name, spec.features])), sha256: sha(text) };

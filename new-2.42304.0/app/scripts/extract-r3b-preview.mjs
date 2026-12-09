@@ -211,7 +211,7 @@ function launchFields(chunk) {
 
 export async function extractR3bPreview({ check = false } = {}) {
   const chunk = await readChunk();
-  const manifest = { referenceVersion, referenceSnapshot, generator: 'scripts/extract-r3b-preview.mjs', source: path.relative(root, path.join(source, chunkFile)), sourceSha256: sha(chunk.bytes), targets: {} };
+  const manifest = { referenceVersion, referenceSnapshot, generator: 'scripts/extract-r3b-preview.mjs', source: path.relative(root, path.join(source, chunkFile)).split(path.sep).join('/'), sourceSha256: sha(chunk.bytes), targets: {} };
   const files = new Map();
   for (const spec of targets) {
     let body, entry;
