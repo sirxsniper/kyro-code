@@ -20,6 +20,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { readJsonFile, normalizeMcpServer, scanSkills, projectDirs } from '../catalog.js'
 import { withoutBrowser } from '../no-browser.js'
+import { killTree, platformSpawn } from '../win-process.js'
 
 const CONTEXT_WINDOW = 1048576
 
@@ -1569,6 +1570,8 @@ function fetchAntigravityUsage(ctx) {
       if (detached && child.pid) {
         try { process.kill(-child.pid, sig); return true } catch {}
       }
+      // Windows has no groups or signals: end the whole tree (cmd.exe → agy → its language server), as a host stop does.
+      if (process.platform === 'win32' && child.pid) return killTree(child.pid)
       try { return child.kill(sig) } catch { return false }
     }
     const cleanupChildTracking = () => {
@@ -1612,12 +1615,15 @@ function fetchAntigravityUsage(ctx) {
       finish(true)
     }
     try {
-      child = spawn(command, args, {
+      // platformSpawn, as every other agent launch: on Windows an npm-installed agy is a .cmd shim (Node refuses to spawn
+      // one without cmd.exe) and a GUI-started bridge would open a console window for every quota check.
+      const launch = platformSpawn(command, args, {
         cwd: os.tmpdir(),
         env,
         stdio: ['ignore', 'pipe', 'ignore'],
         detached,
       })
+      child = spawn(launch.command, launch.args, launch.options)
     } catch {
       resolve(null)
       return

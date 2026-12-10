@@ -72,7 +72,7 @@ test('app-tools.js: the ACP entry carries the server env, the socket, the token 
     env: [{ name: 'ELECTRON_RUN_AS_NODE', value: '1' }, { name: 'CODE_DESKTOP_AGENT_TOOLS_SOCKET', value: '/tmp/cd-tools-x/s' }, { name: 'CODE_DESKTOP_AGENT_TOOLS_TOKEN', value: sessionToken('tok', 'thread-1') }, { name: 'CODE_DESKTOP_AGENT_SESSION', value: 'thread-1' }],
   })
   // Gemini CLI drops ELECTRON_RUN_AS_NODE from a server's env: it rides in the command instead (else a second app opens).
-  assert.deepEqual(acpAppToolsServer(server, 'thread-1', { runAsNodeInCommand: true }), {
+  assert.deepEqual(acpAppToolsServer(server, 'thread-1', { runAsNodeInCommand: true, platform: 'darwin' }), {
     name: 'code_desktop', command: '/usr/bin/env', args: ['ELECTRON_RUN_AS_NODE=1', '/Apps/Kyro', '/Apps/agent-tools-server.mjs'],
     env: [{ name: 'CODE_DESKTOP_AGENT_TOOLS_SOCKET', value: '/tmp/cd-tools-x/s' }, { name: 'CODE_DESKTOP_AGENT_TOOLS_TOKEN', value: sessionToken('tok', 'thread-1') }, { name: 'CODE_DESKTOP_AGENT_SESSION', value: 'thread-1' }],
   })

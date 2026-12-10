@@ -19,11 +19,15 @@ import { detectAdapter, owningPackage, adapterById, commandLine } from '../packa
 import { sessionTranscript, sideQuestionPrompt } from '../packages/acp-bridge/src/side-question.js'
 import { NODE_AGENT } from './portable.mjs'
 
+// Paths in the host's own form (/w on macOS/Linux, <drive>:\w on Windows): the code resolves paths natively.
+const NATIVE_W = path.resolve('/w')
+const nativeW = (...parts) => path.join(NATIVE_W, ...parts)
+
 const tmp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'acp-bridge-test-')))
 const methods = (notes) => notes.map((note) => note.method)
 
 test('projector streams text and thoughts as Codex items with deltas', () => {
-  const projector = new ThreadProjector({ threadId: 't1', cwd: '/w' })
+  const projector = new ThreadProjector({ threadId: 't1', cwd: NATIVE_W })
   const start = []
   projector.startTurn({ id: 'turn-1', input: [{ type: 'text', text: 'hi' }] }, start)
   assert.deepEqual(methods(start), ['turn/started', 'item/started', 'item/completed'])
@@ -42,7 +46,7 @@ test('projector streams text and thoughts as Codex items with deltas', () => {
 })
 
 test('tool calls map by kind and complete with results', () => {
-  const projector = new ThreadProjector({ threadId: 't1', cwd: '/w' })
+  const projector = new ThreadProjector({ threadId: 't1', cwd: NATIVE_W })
   projector.startTurn({ id: 'turn-1', input: [] })
   const exec = projector.apply({ sessionUpdate: 'tool_call', toolCallId: 'c1', title: 'ls', kind: 'execute', status: 'in_progress', rawInput: { command: 'ls -la' } })
   assert.equal(exec[0].params.item.type, 'commandExecution')
@@ -52,7 +56,7 @@ test('tool calls map by kind and complete with results', () => {
   assert.equal(done[0].params.item.status, 'completed')
   assert.equal(done[0].params.item.aggregatedOutput, 'a\n')
 
-  const edit = projector.apply({ sessionUpdate: 'tool_call', toolCallId: 'c2', title: 'Write', kind: 'edit', status: 'pending', content: [{ type: 'diff', path: '/w/a.txt', oldText: 'x\n', newText: 'y\n' }] })
+  const edit = projector.apply({ sessionUpdate: 'tool_call', toolCallId: 'c2', title: 'Write', kind: 'edit', status: 'pending', content: [{ type: 'diff', path: nativeW('a.txt'), oldText: 'x\n', newText: 'y\n' }] })
   assert.equal(edit[0].params.item.type, 'fileChange')
   assert.equal(edit[0].params.item.changes[0].kind.type, 'update')
   assert.ok(edit.some((note) => note.method === 'turn/diff/updated' && /-x\n\+y/.test(note.params.diff)))
@@ -65,9 +69,9 @@ test('tool calls map by kind and complete with results', () => {
   const mcp = toolItem({ toolCallId: 'c4', kind: 'other', title: 'echo' }, { classify: () => ({ type: 'mcp', server: 'fake', tool: 'echo' }) })
   assert.equal(mcp.type, 'mcpToolCall')
   assert.equal(mcp.server, 'fake')
-  const read = toolItem({ toolCallId: 'c5', kind: 'read', title: 'Read a.txt', locations: [{ path: 'a.txt' }] }, { cwd: '/w' })
+  const read = toolItem({ toolCallId: 'c5', kind: 'read', title: 'Read a.txt', locations: [{ path: 'a.txt' }] }, { cwd: NATIVE_W })
   assert.equal(read.commandActions[0].type, 'read')
-  assert.equal(read.commandActions[0].path, '/w/a.txt')
+  assert.equal(read.commandActions[0].path, nativeW('a.txt'))
   const sub = toolItem({ toolCallId: 'c6', kind: 'other', title: 'Agent', rawInput: { prompt: 'do it' } }, { threadId: 't1', classify: () => ({ type: 'subagent' }) })
   assert.equal(sub.type, 'collabAgentToolCall')
   assert.equal(sub.prompt, 'do it')
@@ -75,19 +79,19 @@ test('tool calls map by kind and complete with results', () => {
 
 test('plan entries and diffs', () => {
   assert.deepEqual(planSteps([{ content: 'a', status: 'in_progress' }, { content: 'b', status: 'completed' }]), [{ step: 'a', status: 'inProgress' }, { step: 'b', status: 'completed' }])
-  const projector = new ThreadProjector({ threadId: 't', cwd: '/w' })
+  const projector = new ThreadProjector({ threadId: 't', cwd: NATIVE_W })
   projector.startTurn({ input: [] })
   const notes = projector.apply({ sessionUpdate: 'plan', entries: [{ content: 'x', status: 'pending' }] })
   assert.equal(notes[0].method, 'turn/plan/updated')
-  assert.deepEqual(changesOf([], [], '/w', 'edit', { path: 'n.txt', content: 'hi' })[0], { path: '/w/n.txt', kind: { type: 'add' }, diff: 'hi' })
-  assert.match(changesOf([], [], '/w', 'edit', { file_path: '/w/a', old_string: 'a', new_string: 'b' })[0].diff, /-a\n\+b/)
-  assert.match(fileDiff('/w/a', null, 'x\n'), /new file mode/)
+  assert.deepEqual(changesOf([], [], NATIVE_W, 'edit', { path: 'n.txt', content: 'hi' })[0], { path: nativeW('n.txt'), kind: { type: 'add' }, diff: 'hi' })
+  assert.match(changesOf([], [], NATIVE_W, 'edit', { file_path: nativeW('a'), old_string: 'a', new_string: 'b' })[0].diff, /-a\n\+b/)
+  assert.match(fileDiff(nativeW('a'), null, 'x\n'), /new file mode/)
   assert.equal(unifiedDiff('a\n', 'a\n'), '')
   assert.equal(blockText([{ type: 'content', content: { type: 'text', text: 'q' } }]), 'q')
 })
 
 test('replay turns open on user chunks', () => {
-  const projector = new ThreadProjector({ threadId: 't', cwd: '/w' })
+  const projector = new ThreadProjector({ threadId: 't', cwd: NATIVE_W })
   projector.apply({ sessionUpdate: 'user_message_chunk', content: { type: 'text', text: 'one' } }, { replay: true })
   projector.apply({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'r1' } }, { replay: true })
   projector.apply({ sessionUpdate: 'user_message_chunk', content: { type: 'text', text: 'two' } }, { replay: true })
@@ -111,26 +115,26 @@ test('permission modes from Codex params and hints', () => {
   assert.equal(afterPlanPermission(planTargetOf(undefined, 'bypass'), { mode: 'plan' }).mode, 'auto')
   assert.equal(afterPlanPermission(planTargetOf('bypass', 'ask'), { mode: 'plan' }).mode, 'bypass')
   assert.equal(afterPlanPermission('bypass', { mode: 'plan' }).sandbox, 'danger-full-access')
-  assert.equal(sandboxPolicyOf({ mode: 'plan' }, '/w').type, 'readOnly')
+  assert.equal(sandboxPolicyOf({ mode: 'plan' }, NATIVE_W).type, 'readOnly')
 })
 
 test('the approval policy never allows more than the mode', () => {
-  const roots = ['/w']
+  const roots = [NATIVE_W]
   const base = { roots, sandboxed: true }
   assert.equal(decide({ ...base, mode: 'bypass', kind: 'execute', paths: [] }), 'allow')
-  assert.equal(decide({ ...base, mode: 'auto', kind: 'edit', paths: ['/w/a'] }), 'allow')
+  assert.equal(decide({ ...base, mode: 'auto', kind: 'edit', paths: [nativeW('a')] }), 'allow')
   assert.equal(decide({ ...base, mode: 'auto', kind: 'edit', paths: ['/x/a'] }), 'ask')
   assert.equal(decide({ ...base, mode: 'auto', kind: 'execute', paths: [] }), 'allow')
   assert.equal(decide({ ...base, sandboxed: false, mode: 'auto', kind: 'execute', paths: [] }), 'ask')
-  assert.equal(decide({ ...base, mode: 'acceptEdits', kind: 'edit', paths: ['/w/a'] }), 'allow')
+  assert.equal(decide({ ...base, mode: 'acceptEdits', kind: 'edit', paths: [nativeW('a')] }), 'allow')
   assert.equal(decide({ ...base, mode: 'acceptEdits', kind: 'execute', paths: [] }), 'ask')
-  assert.equal(decide({ ...base, mode: 'ask', kind: 'edit', paths: ['/w/a'] }), 'ask')
+  assert.equal(decide({ ...base, mode: 'ask', kind: 'edit', paths: [nativeW('a')] }), 'ask')
   assert.equal(decide({ ...base, mode: 'ask', kind: 'read', paths: [] }), 'allow')
-  assert.equal(decide({ ...base, mode: 'plan', kind: 'edit', paths: ['/w/a'] }), 'deny')
+  assert.equal(decide({ ...base, mode: 'plan', kind: 'edit', paths: [nativeW('a')] }), 'deny')
   assert.equal(decide({ ...base, mode: 'ask', kind: 'execute', paths: [], granted: true }), 'allow')
-  assert.ok(insideRoots(['/w/x/y'], ['/w']))
-  assert.ok(!insideRoots(['/wx'], ['/w']))
-  assert.deepEqual(pathsOf({ locations: [{ path: 'a' }], rawInput: { file_path: '/w/b' } }, '/w').sort(), ['/w/a', '/w/b'])
+  assert.ok(insideRoots([nativeW('x', 'y')], [NATIVE_W]))
+  assert.ok(!insideRoots(['/wx'], [NATIVE_W]))
+  assert.deepEqual(pathsOf({ locations: [{ path: 'a' }], rawInput: { file_path: nativeW('b') } }, NATIVE_W).sort(), [nativeW('a'), nativeW('b')])
   const options = [{ optionId: 'o', kind: 'allow_once' }, { optionId: 'a', kind: 'allow_always' }, { optionId: 'r', kind: 'reject_once' }]
   assert.equal(outcomeForDecision('accept', options).outcome.outcome.optionId, 'o')
   // The bridge keeps "Allow for this session" itself: the agent only ever hears allow_once (its allow_always reaches further).
@@ -272,11 +276,11 @@ test('line transport speaks JSON-RPC 2.0 on the ACP side', async () => {
   await assert.rejects(pending, (error) => error.code === -32002)
 })
 
-test('seatbelt profile allows writes only under the given roots', () => {
-  const profile = seatbeltProfile({ profile: 'workspace-write', writable: ['/w'], agentPaths: ['/home/.agent'] })
+test('seatbelt profile allows writes only under the given roots', { skip: process.platform === 'win32' && 'Seatbelt profiles are macOS-only; Windows paths have no POSIX form here' }, () => {
+  const profile = seatbeltProfile({ profile: 'workspace-write', writable: [NATIVE_W], agentPaths: ['/home/.agent'] })
   assert.match(profile, /\(deny file-write\*\)/)
   assert.match(profile, /\(subpath "\/w"\)/)
-  const readOnly = seatbeltProfile({ profile: 'read-only', writable: ['/w'], agentPaths: [] })
+  const readOnly = seatbeltProfile({ profile: 'read-only', writable: [NATIVE_W], agentPaths: [] })
   assert.doesNotMatch(readOnly, /\(subpath "\/w"\)/)
 })
 
