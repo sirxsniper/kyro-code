@@ -60,4 +60,6 @@ jobs:
         if: always()
         run: |
           shopt -s nullglob
-          for f in "$RUNNER_TEMP"/*/code-desktop/core-crash.log "$HOME"/.dsh/code-desktop/core-crash.log; do echo "== $f"; cat "$f"; done
+          for f in "$RUNNER_TEMP"/*/code-desktop/core-crash.log "$HOME"/.dsh/code-desktop/core-crash.log; do
+            if [ -f "$f" ]; then echo "== $f"; cat "$f"; fi
+          done

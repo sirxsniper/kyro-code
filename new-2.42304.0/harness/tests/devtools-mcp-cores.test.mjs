@@ -21,6 +21,7 @@ import { devtoolsServer as opencodeDevtools, opencodeDevtoolsEntry, DEVTOOLS_WS_
 import { FLAVORS, withApi } from '../packages/opencode-bridge/src/flavor.js'
 import { BridgeConfig } from '../packages/opencode-bridge/src/config.js'
 import { BridgeConfigV2 } from '../packages/opencode-bridge/src/v2/config.js'
+import { ipcPath } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -160,7 +161,7 @@ test('DeepSeek core: a thread runs chrome-devtools beside code_desktop; the mode
   const devtoolsLog = path.join(home, 'devtools.log')
   // The app's channel, enough for code_desktop to come up (hello / welcome / an empty list).
   const token = 'secret-token'
-  const socketPath = path.join(home, 's')
+  const socketPath = ipcPath(home)
   const channel = net.createServer((socket) => {
     let buffer = '', hello = false
     socket.setEncoding('utf8')

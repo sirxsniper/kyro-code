@@ -1954,7 +1954,6 @@ test('BUG-03 & BUG-04: unsubscribe protects running delegates; closeThread and h
 import fs from 'node:fs'
 import readline from 'node:readline'
 import { DatabaseSync } from 'node:sqlite'
-fs.writeFileSync(${JSON.stringify(pidLog)}, String(process.pid))
 const send = (o) => process.stdout.write(JSON.stringify(o) + '\\n')
 const update = (sid, u) => send({ jsonrpc: '2.0', method: 'session/update', params: { sessionId: sid, update: u } })
 const writeSteps = (id, rows) => {
@@ -1972,6 +1971,9 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   if (m.method === 'session/new') return send({ jsonrpc: '2.0', id: m.id, result: { sessionId: 'sess-life' } })
   if (m.method !== 'session/prompt') return m.id != null && send({ jsonrpc: '2.0', id: m.id, result: {} })
   const text = m.params.prompt.map((p) => p.text ?? '').join(' ')
+  // The process that runs the prompt is the session's host. The bridge also prewarms a spare agent process for the
+  // next session; a pid written at start-up would name whichever started last, and killing the spare tests nothing.
+  fs.writeFileSync(${JSON.stringify(pidLog)}, String(process.pid))
   if (text.includes('crash')) { process.exit(1) }
   writeSteps('sess-life', [[14, 3], [132, 3, 'call_s invoke_subagent "conversationId": "' + CHILD + '"'], [15, 3]])
   writeSteps(CHILD, [[101, 3], [132, 2]])

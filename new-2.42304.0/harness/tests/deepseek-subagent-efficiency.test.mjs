@@ -38,6 +38,7 @@ import {
 } from '../packages/codex-app-server/src/system-prompt.js'
 import { applyCustomization, createCustomRef, installCustomization } from '../packages/codex-app-server/src/customization.js'
 import { completeToolItem, toolItem } from '../packages/codex-app-server/src/projection.js'
+import { ipcPath } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const SERVER_SCRIPT = path.resolve(root, '../app/electron/agent-tools-server.mjs')
@@ -380,7 +381,7 @@ test('e2e DeepSeek core: subagent_worker zero-MCP isolation, tightened denylist,
   fs.mkdirSync(workspace)
 
   const token = 'eff-secret'
-  const socketPath = path.join(home, 's')
+  const socketPath = ipcPath(home)
   const openSockets = new Set()
   const hellos = []
   const appServer = net.createServer((socket) => {

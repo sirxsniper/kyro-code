@@ -1,0 +1,7 @@
+# The Kyro core (each */harness folder) is checked out with LF line endings on every platform. Windows clones with
+# core.autocrlf=true would otherwise rewrite shebang lines, scripts and manifests with CRLF (a stray "\r" already
+# reached a dependency range in package.json once).
+/new-2.42304.0/harness/** text=auto eol=lf
+/next-4.16336.0/harness/** text=auto eol=lf
+/old-2.31226.0/harness/** text=auto eol=lf
+*.tgz binary

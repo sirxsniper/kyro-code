@@ -16,6 +16,7 @@ import path from 'node:path'
 import { LineTransport } from '../packages/acp-bridge/src/transport.js'
 import { boundedReady, sessionToken, shareAppTools } from '../packages/codex-app-server/src/app-tools.js'
 import { completeToolItem, toolItem } from '../packages/codex-app-server/src/projection.js'
+import { ipcPath } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const SERVER_SCRIPT = path.resolve(root, '../app/electron/agent-tools-server.mjs')
@@ -25,7 +26,7 @@ const APP_TOOL = 'mcp__code_desktop__ping'
 /** The app's side of the channel (agent-tools-host.cjs serve): ping answers, hang never does. */
 async function fakeChannel(dir, token) {
   const seen = { hellos: [], calls: [], cancels: [] }
-  const socketPath = path.join(dir, 's')
+  const socketPath = ipcPath(dir)
   const server = net.createServer((socket) => {
     let buffer = ''
     let hello = null

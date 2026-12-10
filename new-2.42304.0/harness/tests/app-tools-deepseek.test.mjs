@@ -14,6 +14,7 @@ import path from 'node:path'
 import { LineTransport } from '../packages/acp-bridge/src/transport.js'
 import { appToolsServer, installAppTools, isAppTool, sessionToken } from '../packages/codex-app-server/src/app-tools.js'
 import { preExecuteDecision, childDecision } from '../packages/codex-app-server/src/approval.js'
+import { ipcPath } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const SERVER_SCRIPT = path.resolve(root, '../app/electron/agent-tools-server.mjs')
@@ -22,7 +23,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 /** The app's side of the channel: hello/welcome, list, call (agent-tools-host.cjs serve). */
 async function fakeChannel(dir, token) {
   const seen = { hellos: [], lists: 0, calls: [] }
-  const socketPath = path.join(dir, 's')
+  const socketPath = ipcPath(dir)
   const server = net.createServer((socket) => {
     let buffer = ''
     let hello = null

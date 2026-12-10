@@ -41,6 +41,7 @@ import {
 import { createCustomRef, installCustomization } from '../packages/codex-app-server/src/customization.js'
 import { installSubagentSystemPrompt, orderAssemblyTools } from '../packages/codex-app-server/src/system-prompt.js'
 import { createWorkflowExecutions } from '../packages/codex-app-server/src/workflow-execution.js'
+import { ipcPath } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const SERVER_SCRIPT = path.resolve(root, '../app/electron/agent-tools-server.mjs')
@@ -471,7 +472,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 
   // Fake app-tools unix socket serving both allowed tools and root-only tools:
   const token = 'tier1-secret'
-  const socketPath = path.join(home, 's')
+  const socketPath = ipcPath(home)
   const openSockets = new Set()
   const appServer = net.createServer((socket) => {
     openSockets.add(socket)
