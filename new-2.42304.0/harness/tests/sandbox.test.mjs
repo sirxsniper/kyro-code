@@ -33,6 +33,8 @@ test('Kyro fs enforces read-only and re-resolves symlinks before a workspace wri
 
 test('Kyro shell wraps the real command with a denying Seatbelt profile and fails closed', async () => {
   const sandbox = Object.create(CodeDesktopSandbox.prototype)
+  // The macOS runner path, on any host: Windows short-circuits to unconfined (sandbox-shell.js).
+  sandbox.internals = { platform: 'darwin' }
   sandbox.selectRunner = () => ({ runner: 'seatbelt', enforcement: 'full' })
   sandbox.seatbeltExec = () => '/usr/bin/sandbox-exec'
   const policy = { mode: 'read-only', workspaceRoot: tmpdir() }

@@ -143,7 +143,9 @@ test('extra roots: a `..` after a symlink is resolved as Harness resolves it, ne
 
     // Built by concatenation: path.join would collapse `link/..` before the check.
     const climbing = extra + '/link/../secret.txt'
-    assert.equal(await canonicalTarget(climbing), path.join(outside, 'secret.txt'))
+    // POSIX follows link before `..`; Windows resolves `..` by text first, as its own file APIs do. Either way the
+    // spelling with `..` is refused below.
+    assert.equal(await canonicalTarget(climbing), process.platform === 'win32' ? path.join(extra, 'secret.txt') : path.join(outside, 'secret.txt'))
     assert.equal(await canonicalTarget(extra + '/missing/../x'), null)
     assert.equal(await writesInsideRoots(writeCall(climbing, path.join(base, 'elsewhere')), [extra]), false)
     // The user added a parent of cwd; the model planted cwd/esc -> outside and
@@ -412,7 +414,8 @@ test('childApproval puts the child call on the root card, by its own call id', (
   const file = childApproval({ ...base, callId: 'cc2', toolName: 'write', args: writeArgs, item: toolItem({ callId: 'cc2', name: 'write', args: writeArgs, cwd: '/w' }), label: null })
   assert.equal(file.method, 'item/fileChange/requestApproval')
   assert.equal(file.params.reason, 'Requested by a sub-agent.'); assert.equal(file.params.itemId, 'cc2')
-  assert.deepEqual(file.params.changes, [{ path: '/w/notes.txt', kind: { type: 'add' }, diff: 'x' }])
+  // The item resolves against cwd in the host's own path form (D:\\w\\notes.txt on Windows).
+  assert.deepEqual(file.params.changes, [{ path: path.resolve('/w', 'notes.txt'), kind: { type: 'add' }, diff: 'x' }])
   const other = childApproval({ ...base, callId: 'cc3', toolName: 'set_goal', args: { goal: 'g' }, item: toolItem({ callId: 'cc3', name: 'set_goal', args: { goal: 'g' } }) })
   assert.equal(other.params.command, 'set_goal {"goal":"g"}'); assert.equal(other.params.cwd, '/w')
   // "Allow for this session" on the root answers the same child call without a card.

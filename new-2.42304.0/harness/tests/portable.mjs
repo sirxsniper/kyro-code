@@ -13,6 +13,15 @@ export function ipcPath(dir, name = 's') {
   return `\\\\.\\pipe\\kyro-test-${name}-${crypto.randomBytes(8).toString('hex')}`
 }
 
+/** The built-in shell tool the core registers on this host: PowerShell on Windows, Bash elsewhere. */
+export const SHELL_TOOL = process.platform === 'win32' ? 'pwsh' : 'bash'
+
+/**
+ * Environment for a fixture whose fake agent is a Node script without an extension: Windows can't execute it by its
+ * shebang, so the bridge is told to run it under Node (as it does an npm-installed agent's script).
+ */
+export const NODE_AGENT = process.platform === 'win32' ? { CODE_DESKTOP_AGENT_RUNNER: 'node' } : {}
+
 let shim = null
 
 /**

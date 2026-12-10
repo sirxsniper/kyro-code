@@ -17,6 +17,7 @@ import { seatbeltProfile } from '../packages/acp-bridge/src/sandbox.js'
 import { probeMcpServer, mcpServerStatus } from '../packages/acp-bridge/src/mcp-probe.js'
 import { detectAdapter, owningPackage, adapterById, commandLine } from '../packages/acp-bridge/src/agents/index.js'
 import { sessionTranscript, sideQuestionPrompt } from '../packages/acp-bridge/src/side-question.js'
+import { NODE_AGENT } from './portable.mjs'
 
 const tmp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'acp-bridge-test-')))
 const methods = (notes) => notes.map((note) => note.method)
@@ -421,7 +422,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const notes = []
   const server = serve({
     input: toServer, output: toClient, adapter, log: () => {},
-    env: { PATH: process.env.PATH, HOME: root, CODE_DESKTOP_AGENT_BINARY: fakeAgent, CODE_DESKTOP_AGENT_VERSION: '1.0.0', CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: root, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeAgent, CODE_DESKTOP_AGENT_VERSION: '1.0.0', CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   const client = new LineTransport(toClient, toServer, { onRequest: async () => ({}), onNotification: (method, params) => notes.push({ method, params }), log: () => {} })
   client.start()
@@ -550,7 +551,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const gotReq = new Promise((r) => { resolveGotReq = r })
   const server = serve({
     input: toServer, output: toClient, adapter, log: () => {},
-    env: { PATH: process.env.PATH, HOME: root, CODE_DESKTOP_AGENT_BINARY: fakeAgent, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(root, 'state') },
+    env: { PATH: process.env.PATH, HOME: root, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeAgent, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(root, 'state') },
   })
   const client = new LineTransport(toClient, toServer, {
     onRequest: async (method, params, id) => {
@@ -645,7 +646,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const notes = []
   const server = serve({
     input: toServer, output: toClient, adapter, log: () => {},
-    env: { PATH: process.env.PATH, HOME: root, CODE_DESKTOP_AGENT_BINARY: fakeAgent, CODE_DESKTOP_AGENT_VERSION: '1.0.0', CODE_DESKTOP_BRIDGE_STATE: path.join(root, 'state') },
+    env: { PATH: process.env.PATH, HOME: root, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeAgent, CODE_DESKTOP_AGENT_VERSION: '1.0.0', CODE_DESKTOP_BRIDGE_STATE: path.join(root, 'state') },
   })
   const client = new LineTransport(toClient, toServer, { onRequest: async () => ({}), onNotification: (method, params) => notes.push({ method, params }), log: () => {} })
   client.start()
@@ -766,7 +767,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const notes = []
   const server = serve({
     input: toServer, output: toClient, adapter, log: () => {},
-    env: { PATH: process.env.PATH, HOME: root, CODE_DESKTOP_AGENT_BINARY: fakeAgent, CODE_DESKTOP_AGENT_VERSION: '1.0.0', CODE_DESKTOP_BRIDGE_STATE: path.join(root, 'state') },
+    env: { PATH: process.env.PATH, HOME: root, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeAgent, CODE_DESKTOP_AGENT_VERSION: '1.0.0', CODE_DESKTOP_BRIDGE_STATE: path.join(root, 'state') },
   })
   const client = new LineTransport(toClient, toServer, {
     onRequest: async (method) => {

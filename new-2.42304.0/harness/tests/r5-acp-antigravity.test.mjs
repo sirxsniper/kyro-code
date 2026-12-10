@@ -10,6 +10,7 @@ import antigravity, {
   cancelAntigravityRateLimits,
   clearAntigravityRateLimitCache,
 } from '../packages/acp-bridge/src/agents/antigravity.js'
+import { NODE_AGENT } from './portable.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SERVER_MOD = path.resolve(HERE, '../packages/acp-bridge/src/server.js')
@@ -461,7 +462,7 @@ if (process.argv.includes('/usage')) {
   const server = serve({
     input: c2s,
     output: s2c,
-    env: { ...process.env, HOME: home, CODE_DESKTOP_AGENT_BINARY: fakeAgy },
+    env: { ...process.env, HOME: home, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeAgy },
     stateDir,
     adapter: { ...antigravity, spareHost: false },
     log: () => {},

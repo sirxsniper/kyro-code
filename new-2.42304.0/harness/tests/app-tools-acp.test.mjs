@@ -13,6 +13,7 @@ import { serve } from '../packages/acp-bridge/src/server.js'
 import { LineTransport } from '../packages/acp-bridge/src/transport.js'
 import { adapterById } from '../packages/acp-bridge/src/agents/index.js'
 import { appToolsServer, acpAppToolsServer, withRunAsNodeInCommand, sessionIdentityOf, sessionToken, SESSION_CONFIG_KEY } from '../packages/acp-bridge/src/app-tools.js'
+import { NODE_AGENT } from './portable.mjs'
 
 const FAKE_AGENT = path.resolve(import.meta.dirname, '../packages/acp-bridge/testing/fake-acp-agent.mjs')
 const tmp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cdt-acp-')))
@@ -30,7 +31,7 @@ function bridge({ adapter = { ...adapterById('antigravity'), spareHost: false },
   const server = serve({
     input: toServer, output: toClient, adapter, log: () => {},
     env: {
-      PATH: process.env.PATH, HOME: home, CODE_DESKTOP_AGENT_BINARY: FAKE_AGENT, CODE_DESKTOP_AGENT_RUNNER: 'node',
+      PATH: process.env.PATH, HOME: home, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: FAKE_AGENT, CODE_DESKTOP_AGENT_RUNNER: 'node',
       CODE_DESKTOP_NODE_BINARY: process.execPath, CODE_DESKTOP_AGENT_VERSION: '1.0.0', CODE_DESKTOP_BRIDGE_STATE: path.join(home, 'state'), CODE_DESKTOP_ACP_NO_SANDBOX: '1',
       FAKE_ACP_LOG: logFile, ...env,
     },

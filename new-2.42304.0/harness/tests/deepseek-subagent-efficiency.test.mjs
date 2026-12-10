@@ -38,7 +38,7 @@ import {
 } from '../packages/codex-app-server/src/system-prompt.js'
 import { applyCustomization, createCustomRef, installCustomization } from '../packages/codex-app-server/src/customization.js'
 import { completeToolItem, toolItem } from '../packages/codex-app-server/src/projection.js'
-import { ipcPath } from './portable.mjs'
+import { ipcPath, SHELL_TOOL } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const SERVER_SCRIPT = path.resolve(root, '../app/electron/agent-tools-server.mjs')
@@ -505,7 +505,7 @@ test('e2e DeepSeek core: subagent_worker zero-MCP isolation, tightened denylist,
     await until(() => notes.some((n) => n.method === 'turn/completed' && n.params.turn.id === tWorker.id), 'worker parent turn completed')
     const workerReq = await until(() => requests.find((r) => JSON.stringify(r.messages[0]?.content ?? '').includes('WORKER_MARKER_PROMPT')), 'worker LLM request')
     const workerTools = (workerReq.tools ?? []).map((t) => t.name)
-    assert.ok(workerTools.includes('bash'), 'worker keeps builtin tools')
+    assert.ok(workerTools.includes(SHELL_TOOL), 'worker keeps builtin tools')
     assert.deepEqual(workerTools.filter((n) => n.startsWith('mcp__')), [], 'worker has ZERO MCP tools')
     for (const excluded of ['subagent', 'subagent_fork', SUBAGENT_WORKER_TOOL, 'Workflow', 'present']) {
       assert.equal(workerTools.includes(excluded), false, `worker excludes ${excluded}`)
@@ -525,7 +525,7 @@ test('e2e DeepSeek core: subagent_worker zero-MCP isolation, tightened denylist,
     await until(() => notes.some((n) => n.method === 'turn/completed' && n.params.turn.id === tWorkerBg.id), 'bg worker parent turn completed')
     const bgWorkerReq = await until(() => requests.find((r) => JSON.stringify(r.messages[0]?.content ?? '').includes('WORKER_BG_MARKER_PROMPT')), 'bg worker LLM request')
     const bgWorkerTools = (bgWorkerReq.tools ?? []).map((t) => t.name)
-    assert.ok(bgWorkerTools.includes('bash'), 'bg worker keeps builtin tools')
+    assert.ok(bgWorkerTools.includes(SHELL_TOOL), 'bg worker keeps builtin tools')
     assert.deepEqual(bgWorkerTools.filter((n) => n.startsWith('mcp__')), [], 'bg worker has ZERO MCP tools')
     for (const excluded of ['subagent', 'subagent_fork', SUBAGENT_WORKER_TOOL, 'Workflow', 'present']) {
       assert.equal(bgWorkerTools.includes(excluded), false, `bg worker excludes ${excluded}`)

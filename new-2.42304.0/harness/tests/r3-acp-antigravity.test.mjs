@@ -16,6 +16,7 @@ import antigravity, {
   antigravityWorkflowFromProgress,
   readAntigravitySessionUsage,
 } from '../packages/acp-bridge/src/agents/antigravity.js'
+import { NODE_AGENT } from './portable.mjs'
 
 const varint = (n) => {
   const out = []
@@ -185,7 +186,7 @@ process.on('SIGTERM', () => {
   const toServer = new PassThrough(), toClient = new PassThrough(), notes = []
   const server = serve({
     input: toServer, output: toClient, adapter: antigravity, log: () => {},
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   const client = new LineTransport(toClient, toServer, { onRequest: async () => ({}), onNotification: (m, p) => notes.push({ m, p }), log: () => {} })
   client.start()
@@ -301,7 +302,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const toServer = new PassThrough(), toClient = new PassThrough(), notes = []
   const server = serve({
     input: toServer, output: toClient, adapter: antigravity, log: () => {},
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   const client = new LineTransport(toClient, toServer, { onRequest: async () => ({}), onNotification: (m, p) => notes.push({ m, p }), log: () => {} })
   client.start()
@@ -426,7 +427,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const toServer = new PassThrough(), toClient = new PassThrough(), notes = []
   const server = serve({
     input: toServer, output: toClient, adapter: antigravity, log: () => {},
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   const client = new LineTransport(toClient, toServer, { onRequest: async () => ({}), onNotification: (m, p) => notes.push({ m, p }), log: () => {} })
   client.start()
@@ -746,7 +747,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const toServer = new PassThrough(), toClient = new PassThrough(), notes = []
   const server = serve({
     input: toServer, output: toClient, adapter: antigravity, log: () => {},
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   const client = new LineTransport(toClient, toServer, { onRequest: async () => ({}), onNotification: (m, p) => notes.push({ m, p }), log: () => {} })
   client.start()
@@ -823,7 +824,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const toServer = new PassThrough(), toClient = new PassThrough(), notes = []
   const server = serve({
     input: toServer, output: toClient, adapter: antigravity, log: () => {},
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   const client = new LineTransport(toClient, toServer, { onRequest: async () => ({}), onNotification: (m, p) => notes.push({ m, p }), log: () => {} })
   client.start()
@@ -902,7 +903,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const toServer = new PassThrough(), toClient = new PassThrough(), notes = []
   const server = serve({
     input: toServer, output: toClient, adapter: antigravity, log: () => {},
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   const client = new LineTransport(toClient, toServer, { onRequest: async () => ({}), onNotification: (m, p) => notes.push({ m, p }), log: () => {} })
   client.start()

@@ -878,7 +878,10 @@ export const EXTENSIONS_V2 = {
   /** A listed plugin that is the bridge's own folder (this bridge's: not a workflow runner's or another state's). */
   ownPluginV2(plugin) {
     if (plugin?.source?.type !== 'local' || typeof plugin.source.path !== 'string') return false
-    return within(path.resolve(this.config.pluginDir), path.resolve(plugin.source.path))
+    // Windows paths are case-insensitive: OpenCode may report the folder with another drive-letter or name case, and
+    // a mismatch here would refuse every turn ("plugin is not active").
+    const fold = (file) => (process.platform === 'win32' ? path.resolve(file).toLowerCase() : path.resolve(file))
+    return within(fold(this.config.pluginDir), fold(plugin.source.path))
   },
 
   /**

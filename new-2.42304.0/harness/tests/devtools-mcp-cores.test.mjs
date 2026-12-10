@@ -27,7 +27,8 @@ const root = path.resolve(import.meta.dirname, '..')
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const made = []
 const tmp = (prefix = 'cdt-devtools-') => { const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix))); made.push(dir); return dir }
-test.after(() => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true }) })
+// Windows keeps a folder busy for a moment after the process using it exits: retry, and never fail the file on cleanup.
+test.after(() => { for (const dir of made) { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }) } catch {} } })
 
 const WS = `ws://127.0.0.1:61234/devtools/browser/${'ab'.repeat(32)}`
 const definition = (command = '/Apps/Kyro', script = '/Apps/harness/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js') => ({
@@ -51,7 +52,8 @@ test('every core parses the same definition; a broken one gives nothing', () => 
   const acp = acpDevtoolsServer(acpDevtools(DEVTOOLS))
   assert.deepEqual(acp.env, Object.entries(definition().env).map(([name, value]) => ({ name, value })))
   // An adapter that drops ELECTRON_RUN_AS_NODE from a server's env passes it in the command.
-  const runAsNode = acpDevtoolsServer(acpDevtools(DEVTOOLS), { runAsNodeInCommand: true })
+  // The macOS/Linux form (Windows writes a .cmd launcher instead: win-core-bridges.test.mjs).
+  const runAsNode = acpDevtoolsServer(acpDevtools(DEVTOOLS), { runAsNodeInCommand: true, platform: 'darwin' })
   assert.equal(runAsNode.command, '/usr/bin/env')
   assert.deepEqual(runAsNode.args.slice(0, 2), ['ELECTRON_RUN_AS_NODE=1', '/Apps/Kyro'])
   // OpenCode: the endpoint (its token) leaves the config file for an {env:} reference.
