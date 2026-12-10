@@ -1,0 +1,63 @@
+name: Kyro core
+
+# The core's test suite (harness/) on every desktop platform the app ships for.
+on:
+  push:
+    paths:
+      - '*/harness/**'
+      - '.github/workflows/kyro-core.yml'
+  pull_request:
+    paths:
+      - '*/harness/**'
+      - '.github/workflows/kyro-core.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kyro-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: new-2.42304.0/harness
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: new-2.42304.0/harness/package-lock.json
+
+      # Linux confines commands with bubblewrap; Ubuntu 24.04 runners block the unprivileged user namespaces it needs.
+      - name: Sandbox backend (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all true
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Test
+        run: npm test
+
+      - name: Crash records
+        if: always()
+        run: |
+          shopt -s nullglob
+          for f in "$RUNNER_TEMP"/*/code-desktop/core-crash.log "$HOME"/.dsh/code-desktop/core-crash.log; do echo "== $f"; cat "$f"; done
