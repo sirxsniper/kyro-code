@@ -1,7 +1,7 @@
 /**
  * Which ACP agent this bridge drives, and how to start it.
  *
- * OpenClaude Desktop starts this bridge script for Antigravity and passes the
+ * Kyro starts this bridge script for Antigravity and passes the
  * agent program (CODE_DESKTOP_AGENT_BINARY, CODE_DESKTOP_AGENT_RUNNER …).
  * The agent is told apart, in order, by:
  *   1. CODE_DESKTOP_ACP_AGENT / CODE_DESKTOP_CORE_ID (an explicit id),

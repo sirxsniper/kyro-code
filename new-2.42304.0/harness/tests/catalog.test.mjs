@@ -120,7 +120,7 @@ test('plugin/installed lists the profile bundles as one local marketplace; no pl
   assert.deepEqual(response.marketplaceLoadErrors, [])
   assert.equal(response.marketplaces.length, 1)
   const [marketplace] = response.marketplaces
-  assert.deepEqual({ name: marketplace.name, path: marketplace.path, interface: marketplace.interface }, { name: 'deepseek-harness', path: '/p', interface: { displayName: 'DeepSeek Harness profile' } })
+  assert.deepEqual({ name: marketplace.name, path: marketplace.path, interface: marketplace.interface }, { name: 'deepseek-harness', path: '/p', interface: { displayName: 'Kyro profile' } })
   assert.deepEqual(marketplace.plugins.map((plugin) => [plugin.id, plugin.installed, plugin.enabled, plugin.interface.displayName, plugin.interface.shortDescription, plugin.installPolicy]), [
     ['@deepseek-ai/dsh-base', true, true, '@deepseek-ai/dsh-base', '', 'INSTALLED_BY_DEFAULT'],
     ['@code-desktop/dsh-code-desktop-app', true, true, '@code-desktop/dsh-code-desktop-app', 'x', 'INSTALLED_BY_DEFAULT'],

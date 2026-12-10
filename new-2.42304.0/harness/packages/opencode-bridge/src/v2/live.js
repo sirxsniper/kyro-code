@@ -24,6 +24,7 @@
  */
 import crypto from 'node:crypto'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { invalidParams } from '../transport.js'
 import { errorInfoOfV2 } from '../projection.js'
 import { compactionMessageId, compactionPartId, reasoningPartId, shellPartId, textPartId, toV1Message, toolPartId } from './history.js'
@@ -52,7 +53,9 @@ export const newSessionId = () => `ses_${identifier(true)}`
 /** The message id v2 gives what an event recorded (SessionMessage.ID.fromEvent). */
 export const messageIdOfEvent = (eventID) => (typeof eventID === 'string' && eventID.startsWith('evt_') ? `msg_${eventID.slice(4)}` : newMessageId())
 
-const pathUrl = (file) => /^data:/i.test(file) ? file : 'file://' + encodeURI(file).replace(/#/g, '%23').replace(/\?/g, '%3F')
+// Windows: C:\\… must become file:///C:/… (pathToFileURL); encodeURI would keep the backslashes as %5C and read the
+// drive letter as a host. POSIX output stays byte-identical.
+const pathUrl = (file) => /^data:/i.test(file) ? file : process.platform === 'win32' && path.win32.isAbsolute(file) ? pathToFileURL(file).href : 'file://' + encodeURI(file).replace(/#/g, '%23').replace(/\?/g, '%3F')
 
 /**
  * Whether a standalone .md (not a SKILL.md) is a command file rather than a skill file. v2 takes a skill .md only right

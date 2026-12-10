@@ -247,7 +247,7 @@ export const GUARDED_PLUGINS_V2 = new Set(['opencode.provider.opencode', 'openco
 
 /** The turn refusal of a folder where the bridge's plugin isn't active (bridgePluginGuardV2). */
 export function bridgePluginRefusalV2(name, directory, reason) {
-  return `OpenClaude Desktop's ${name} plugin is not active in ${directory}: ${reason}. Without it this folder would run without the sandbox profile, the custom system prompt, the edit guard and the policy denials, so no turn runs there. Fix the folder's config (or Customize › Plugins), then send again.`
+  return `Kyro's ${name} plugin is not active in ${directory}: ${reason}. Without it this folder would run without the sandbox profile, the custom system prompt, the edit guard and the policy denials, so no turn runs there. Fix the folder's config (or Customize › Plugins), then send again.`
 }
 
 export const EXTENSIONS_V2 = {
@@ -317,7 +317,7 @@ export const EXTENSIONS_V2 = {
    * Before a prompt: the folder's MCP servers have connected and their tools are registered. A folder v2 loaded just
    * now connects its servers in the background (core/src/mcp/index.ts reconcile: `pending` in GET /api/mcp meanwhile),
    * its tool registry takes a server's tools in 100 ms after it connected (tool/mcp.ts), and a step runs with the tools
-   * registered when it starts (session/context.ts select). A prompt sent meanwhile ran without OpenClaude Desktop's own
+   * registered when it starts (session/context.ts select). A prompt sent meanwhile ran without Kyro's own
    * tools and every connector's: the whole first turn of a CoWork session, whose folder is always new. So the servers
    * are waited for (none pending, MCP_READY_MS at most), then the registry (MCP_SETTLE_MS). Never an error and never
    * longer: at the cap, or when the list can't be read, the prompt is sent as before. A folder is waited for once
@@ -842,9 +842,9 @@ export const EXTENSIONS_V2 = {
     for (const [spec, error] of failures) {
       if (before.get(spec) === error) continue
       changed = true
-      if (spec === PLUGIN_ID) this.log(`OpenClaude Desktop's plugin failed to load in ${directory}: ${error}`)
+      if (spec === PLUGIN_ID) this.log(`Kyro's plugin failed to load in ${directory}: ${error}`)
       const incompatible = V1_FAILURE.test(error)
-      this.globalNotice('configWarning', { summary: spec === PLUGIN_ID ? `OpenClaude Desktop's ${this.flavor.name} plugin failed to load: ${error}` : `Plugin ${spec} failed to load${incompatible ? ' (written for OpenCode 1.x)' : ''}: ${error}`, details: null })
+      this.globalNotice('configWarning', { summary: spec === PLUGIN_ID ? `Kyro's ${this.flavor.name} plugin failed to load: ${error}` : `Plugin ${spec} failed to load${incompatible ? ' (written for OpenCode 1.x)' : ''}: ${error}`, details: null })
     }
     known.set(directory, failures)
     if (changed) this.notify('codeDesktop/plugin/changed', { reason: 'loadError' })
@@ -914,7 +914,7 @@ export const EXTENSIONS_V2 = {
     let status = entry.status
     if (!status) {
       try { status = await entry.promise } catch (error) {
-        throw new RpcError(-32000, `Couldn't check that OpenClaude Desktop's ${this.flavor.name} plugin runs in ${dir}: ${error?.message ?? error}. Without it there is no sandbox, custom prompt or edit guard, so no turn runs there.`)
+        throw new RpcError(-32000, `Couldn't check that Kyro's ${this.flavor.name} plugin runs in ${dir}: ${error?.message ?? error}. Without it there is no sandbox, custom prompt or edit guard, so no turn runs there.`)
       }
     }
     if (!status.ok) throw new RpcError(-32000, bridgePluginRefusalV2(this.flavor.name, dir, status.reason))
@@ -925,7 +925,7 @@ export const EXTENSIONS_V2 = {
     const api = await this.v2Api()
     await api.get('/api/agent', { location: directory, timeout: 10000 })
     const status = this.bridgePluginStatusV2(await api.get('/api/plugin', { location: directory }))
-    if (!status.ok) this.log(`OpenClaude Desktop's plugin is not active in ${directory}: ${status.reason}`)
+    if (!status.ok) this.log(`Kyro's plugin is not active in ${directory}: ${status.reason}`)
     return status
   },
 

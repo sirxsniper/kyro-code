@@ -1138,7 +1138,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
 // ============================================================================
 // 18. XCONTRACT-03: saved in-app Gemini API key sets canSignOut: true (env key keeps canSignOut: false)
 // ============================================================================
-test('XCONTRACT-03: account/read reports canSignOut true for Saved in OpenClaude Desktop key and false for env GEMINI_API_KEY', async () => {
+test('XCONTRACT-03: account/read reports canSignOut true for Saved in Kyro key and false for env GEMINI_API_KEY', async () => {
   const tmp = mkTmp('xcontract-03-')
   const fakeBin = writeScript(tmp, 'fake-bin', 'process.exit(0)\n')
   try {
@@ -1154,7 +1154,7 @@ test('XCONTRACT-03: account/read reports canSignOut true for Saved in OpenClaude
         await bSaved.call('initialize', {})
         const read = await bSaved.call('account/read', {})
         assert.equal(read.account?.type, 'apiKey', `${name} saved key type`)
-        assert.equal(read.codeDesktop?.detail, 'Saved in OpenClaude Desktop')
+        assert.equal(read.codeDesktop?.detail, 'Saved in Kyro')
         assert.equal(read.codeDesktop?.canSignOut, true, `${name} saved key must allow Sign out`)
       } finally {
         await bSaved.close()

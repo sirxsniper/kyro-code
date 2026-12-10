@@ -55,7 +55,7 @@ export function outputSchemaOf(params) {
   try {
     assertObjectJsonSchema(schema)
   } catch (error) {
-    throw invalidParams(`outputSchema is not supported by the DeepSeek core: ${error?.message ?? error}`)
+    throw invalidParams(`outputSchema is not supported by the Kyro core: ${error?.message ?? error}`)
   }
   return schema
 }
@@ -109,7 +109,7 @@ export function attachStructuredOutput(agentCtx, schema) {
 }
 
 /**
- * Whether a request lets the model run dynamic workflows: OpenClaude Desktop's
+ * Whether a request lets the model run dynamic workflows: Kyro's
  * Dynamic workflows setting, which its main process stamps on every
  * DeepSeek-mode thread/start, thread/resume, turn/start and permission change
  * (`codeDesktop.dynamicWorkflows`). null: the request does not say.

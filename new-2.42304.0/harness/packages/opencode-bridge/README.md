@@ -1,7 +1,7 @@
-# OpenCode bridge for OpenClaude Desktop
+# OpenCode bridge for Kyro
 
 A zero-dependency Node bridge that makes the official **OpenCode**
-binary speak the Codex app-server protocol (v0.155.1, JSON-RPC lines on stdio) that OpenClaude Desktop drives.
+binary speak the Codex app-server protocol (v0.155.1, JSON-RPC lines on stdio) that Kyro drives.
 
 OpenCode comes in two HTTP API generations: **2.x** (the pinned release, `src/v2/`, see "OpenCode 2.x" below) and
 **1.x** (a user's own install). `<binary> --version` decides at start (`flavor.js detectApi`,
@@ -20,7 +20,7 @@ node bin/app-server.mjs app-server --stdio
 | `bridge/src/*.js` | the bridge (no imports outside this folder, no npm dependencies) |
 | `README.md` | this file |
 
-The agent program itself is not in the pack: OpenClaude Desktop downloads the pinned official release (size + sha256
+The agent program itself is not in the pack: Kyro downloads the pinned official release (size + sha256
 checked) or uses the user's own install.
 
 ## Pinned agent releases
@@ -46,7 +46,7 @@ binary). Threads made under 2.x stay hidden under 1.x (and the other way round):
   random password). The global SSE stream (`/global/event`) carries every session's events.
 - **Config overlay.** `OPENCODE_CONFIG_DIR` / `MIMOCODE_CONFIG_DIR` points at `<state>/config`, layered over the
   user's own config: Settings › Models custom providers (`CODE_DESKTOP_PROVIDERS_FILE`, keys by `{env:…}` reference),
-  Connectors (MCP) added in OpenClaude Desktop, skill switches, plugins added in OpenClaude Desktop, `autoupdate: false`.
+  Connectors (MCP) added in Kyro, skill switches, plugins added in Kyro, `autoupdate: false`.
 - **Plugin.** `<state>/config/plugin/code-desktop.js` (generated, no imports) is the per-session channel the HTTP API
   lacks: custom system prompt (replaces the assembled prompt; skills/MCP catalogs kept), project instructions,
   per-model temperature / max tokens, the shell sandbox profile, and a capture of the real prompt for the preview.
@@ -102,7 +102,7 @@ binary). Threads made under 2.x stay hidden under 1.x (and the other way round):
   workflows on MiMo's engine, not in a read-only mode). A run MiMo's list keeps running that this MiMo no longer
   holds (it quit) ends failed. A command wins over a skill of its name (MiMo's `/deep-research`); a command whose
   template calls `workflow({…})` carries `requiresWorkflowTool` and is refused while the thread withholds the tool.
-- **OpenClaude Desktop's tools.** The plugin names the app thread with the `__code_desktop_session` argument
+- **Kyro's tools.** The plugin names the app thread with the `__code_desktop_session` argument
   (`tool.execute.before`); `experimental.chat.messages.transform` drops it from every step's history, so the model
   never sees it and the prompt prefix stays the same across steps and turns.
 - **State.** `threads.json` may be shared by several bridges (a workflow run starts its own core on the same state
@@ -160,7 +160,7 @@ a workflow runner's bridge, a one-time import of `auth.json` API keys; `threads.
 the `{id, setup}` plugin in `<state>/opencode-plugin/code-desktop/`; `sandbox.js`: the `runtime/shell-v2/<shell>`
 wrapper, which reads `$OPENCODE_SESSION_ID`'s `runtime/sandbox/<id>.sb` — a sub-agent's `<id>.root` pointer to its
 root's — and fails closed to read-only; a session shell (`!command`) carries no session id and runs read-only).
-OpenClaude Desktop's tools name the calling thread from the call's `_meta["ai.opencode/sessionID"]` and the runtime
+Kyro's tools name the calling thread from the call's `_meta["ai.opencode/sessionID"]` and the runtime
 files (`app/electron/agent-tools-opencode.mjs`, `CODE_DESKTOP_OPENCODE_RUNTIME`), not 1.x's hidden argument, which 2.x's
 input decode drops. A user's own `OPENCODE_CONFIG` file is copied into the bridge's (mode 0600, keys written literally
 in it included) and re-read at the bridge's next config rewrite only. Threads are read from `/api/session` (2.x's own

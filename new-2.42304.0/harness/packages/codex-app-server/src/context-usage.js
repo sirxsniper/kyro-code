@@ -1,5 +1,5 @@
 /**
- * codeDesktop/contextUsage/read: the per-category context counts OpenClaude Desktop's session rail Context card draws
+ * codeDesktop/contextUsage/read: the per-category context counts Kyro's session rail Context card draws
  * (its stand-in for Claude Code's get_context_usage; the app builds the report from these counts and the thread's
  * tokenUsage, app/src/context-breakdown-model.mjs).
  *
@@ -9,14 +9,14 @@
  *                  less its MCP server instructions
  *   MCP server instructions  (Claude Code 2.1.299's row after MCP tools) dsh-mcp-client puts each connected server's
  *                  initialize instructions in the system prompt as its own `mcp:<server>` section ("### MCP server:
- *                  <name>" + the text; OpenClaude Desktop's code_desktop server among them); the agent's current
+ *                  <name>" + the text; Kyro's code_desktop server among them); the agent's current
  *                  assembly gives those sections, priced at 4 characters per token and taken out of System prompt
  *   Memory files   the user-role agent-instructions messages (dsh-agent-instructions: AGENTS.md / CLAUDE.md …), split
  *                  per file by the "Instructions from: <path>" / "Updated instructions from: <path>" sections they render
  *   Skills         the user-role skill-catalog messages (dsh-tool-skill's <available_skills> catalog)
  *   System tools / MCP tools   the tool schemas of the session's request header (requestHeader().tools, exactly what the
- *                  next request sends), JSON-priced one by one; mcp__<server>__<tool> are MCP tools (OpenClaude
- *                  Desktop's own code_desktop tools among them)
+ *                  next request sends), JSON-priced one by one; mcp__<server>__<tool> are MCP tools (Kyro's own
+ *                  code_desktop tools among them)
  * Messages is left to the app (the real total minus these). A category nothing in the session carries is absent.
  */
 

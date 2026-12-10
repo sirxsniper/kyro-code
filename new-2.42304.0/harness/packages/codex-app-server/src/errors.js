@@ -11,11 +11,11 @@ const SESSION_NOT_FOUND = 'SESSION_QUERY_SESSION_NOT_FOUND'
 /**
  * Codex app-server answers an unknown thread id with INVALID_PARAMS. The
  * `threadNotFound` info is this bridge's tag for it: the id is not a Harness
- * session (typically a Codex rollout remembered by OpenClaude Desktop).
+ * session (typically a Codex rollout remembered by Kyro).
  * @param {string} id - the requested thread id.
  */
 export function threadNotFound(id) {
-  return new RpcError(INVALID_PARAMS, 'This session is not available in DeepSeek Harness.', { codexErrorInfo: 'threadNotFound', threadId: id })
+  return new RpcError(INVALID_PARAMS, 'This session is not available in Kyro.', { codexErrorInfo: 'threadNotFound', threadId: id })
 }
 
 /** True for an RpcError built by {@link threadNotFound}. */
@@ -68,12 +68,12 @@ export async function requireSession(id, read) {
 
 /**
  * The session's write lock is held by another process (the jsonl backend's
- * session.lock flock): the DeepSeek app, or a second OpenClaude Desktop core, has
+ * session.lock flock): the DeepSeek app, or a second Kyro core, has
  * it open. Opening fails until that app closes it.
  * @param {string} [id] - the requested thread id.
  */
 export function sessionBusyElsewhere(id) {
-  return new RpcError(-32000, 'This session is open in another DeepSeek app. Close it there, then try again.', { codexErrorInfo: 'sessionBusyElsewhere', ...(id ? { threadId: id } : {}) })
+  return new RpcError(-32000, 'This session is open in another app. Close it there, then try again.', { codexErrorInfo: 'sessionBusyElsewhere', ...(id ? { threadId: id } : {}) })
 }
 
 /**
@@ -90,5 +90,5 @@ export function isSessionOwnedElsewhere(error) {
  * frontmatter key is the only way to keep the model from using a skill.
  */
 export function skillToggleUnsupported() {
-  return new RpcError(METHOD_NOT_FOUND, 'DeepSeek Harness has no per-skill switch. Add `disable-model-invocation: true` to the skill’s SKILL.md frontmatter to hide it from the model.')
+  return new RpcError(METHOD_NOT_FOUND, 'Kyro has no per-skill switch. Add `disable-model-invocation: true` to the skill’s SKILL.md frontmatter to hide it from the model.')
 }

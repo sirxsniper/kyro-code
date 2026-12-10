@@ -60,8 +60,8 @@ test('escapeArgument: quotes, trailing backslashes and cmd metacharacters', () =
 })
 
 test('launchEnv / isOwnElectron: ELECTRON_RUN_AS_NODE only for this same Electron; untouched without Electron', () => {
-  const deps = { electron: '39.0.0', execPath: 'C:\\Program Files\\OpenClaude\\OpenClaude.exe', platform: 'win32' }
-  assert.equal(isOwnElectron('c:/program files/openclaude/openclaude.exe', deps), true)
+  const deps = { electron: '39.0.0', execPath: 'C:\\Program Files\\Kyro\\Kyro.exe', platform: 'win32' }
+  assert.equal(isOwnElectron('c:/program files/kyro/kyro.exe', deps), true)
   assert.equal(isOwnElectron('C:\\Tools\\rg.exe', deps), false)
   assert.equal(isOwnElectron(deps.execPath, { ...deps, electron: undefined }), false)
   const env = { ELECTRON_RUN_AS_NODE: '1', PATH: 'x' }

@@ -2,7 +2,7 @@
   "name": "@code-desktop/dsh-codex-app-server",
   "version": "0.1.0",
   "private": true,
-  "description": "Cordis plugin serving the Codex app-server JSON-RPC protocol on stdio from a DeepSeek Harness runtime",
+  "description": "Kyro core: Cordis plugin serving the Codex app-server JSON-RPC protocol on stdio",
   "type": "module",
   "main": "src/index.js",
   "exports": {

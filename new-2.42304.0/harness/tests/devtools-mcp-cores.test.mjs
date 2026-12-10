@@ -1,5 +1,5 @@
 // The chrome-devtools MCP server (app/electron/devtools-mcp/: Google's chrome-devtools-mcp on the app's preview tabs) next
-// to OpenClaude Desktop's own code_desktop server on every core that gets that one. The app hands the definition over in
+// to Kyro's own code_desktop server on every core that gets that one. The app hands the definition over in
 // CODE_DESKTOP_DEVTOOLS_MCP_SERVER ({name, command, args, env}); here a tiny stdio MCP server stands in for it (it records
 // what it is asked), so no browser is involved. Codex gets `-c mcp_servers.chrome_devtools.*` (app/tests covers that).
 import { test } from 'node:test'
@@ -29,12 +29,12 @@ const tmp = (prefix = 'cdt-devtools-') => { const dir = fs.realpathSync(fs.mkdte
 test.after(() => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true }) })
 
 const WS = `ws://127.0.0.1:61234/devtools/browser/${'ab'.repeat(32)}`
-const definition = (command = '/Apps/OpenClaude Desktop', script = '/Apps/harness/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js') => ({
+const definition = (command = '/Apps/Kyro', script = '/Apps/harness/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js') => ({
   name: 'chrome-devtools', command, args: [script, '--wsEndpoint', WS, '--no-usage-statistics', '--no-performance-crux'],
   env: { ELECTRON_RUN_AS_NODE: '1', CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1', CHROME_DEVTOOLS_MCP_NO_CONFIG_DISCOVERY: '1', CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS: '1' },
 })
 const TOOLS = {
-  CODE_DESKTOP_AGENT_TOOLS_SERVER: JSON.stringify({ name: 'code_desktop', command: '/Apps/OpenClaude Desktop', args: ['/Apps/agent-tools-server.mjs'], env: { ELECTRON_RUN_AS_NODE: '1' } }),
+  CODE_DESKTOP_AGENT_TOOLS_SERVER: JSON.stringify({ name: 'code_desktop', command: '/Apps/Kyro', args: ['/Apps/agent-tools-server.mjs'], env: { ELECTRON_RUN_AS_NODE: '1' } }),
   CODE_DESKTOP_AGENT_TOOLS_SOCKET: '/tmp/cd-tools-x/s',
   CODE_DESKTOP_AGENT_TOOLS_TOKEN: 'tok',
 }
@@ -52,11 +52,11 @@ test('every core parses the same definition; a broken one gives nothing', () => 
   // An adapter that drops ELECTRON_RUN_AS_NODE from a server's env passes it in the command.
   const runAsNode = acpDevtoolsServer(acpDevtools(DEVTOOLS), { runAsNodeInCommand: true })
   assert.equal(runAsNode.command, '/usr/bin/env')
-  assert.deepEqual(runAsNode.args.slice(0, 2), ['ELECTRON_RUN_AS_NODE=1', '/Apps/OpenClaude Desktop'])
+  assert.deepEqual(runAsNode.args.slice(0, 2), ['ELECTRON_RUN_AS_NODE=1', '/Apps/Kyro'])
   // OpenCode: the endpoint (its token) leaves the config file for an {env:} reference.
   const opencode = opencodeDevtools(DEVTOOLS)
   assert.equal(opencode.wsEndpoint, WS)
-  assert.deepEqual(opencodeDevtoolsEntry(opencode).command, ['/Apps/OpenClaude Desktop', definition().args[0], '--wsEndpoint', `{env:${DEVTOOLS_WS_ENV}}`, '--no-usage-statistics', '--no-performance-crux'])
+  assert.deepEqual(opencodeDevtoolsEntry(opencode).command, ['/Apps/Kyro', definition().args[0], '--wsEndpoint', `{env:${DEVTOOLS_WS_ENV}}`, '--no-usage-statistics', '--no-performance-crux'])
   assert.equal(opencodeDevtools({ CODE_DESKTOP_DEVTOOLS_MCP_SERVER: JSON.stringify({ ...definition(), args: ['x', '--wsEndpoint', 'ws://evil.example/'] }) }), null)
 })
 

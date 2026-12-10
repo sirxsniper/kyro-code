@@ -8,7 +8,7 @@ import { applyCustomization, createCustomRef, installCustomization } from '../pa
 import { KEPT_SECTIONS, SUBAGENT_KEPT_SECTIONS, SYSTEM_PROMPT_SECTION, applySystemPrompt, installSubagentSystemPrompt, installSystemPrompt, interpolateLoose, normalizeSystemPrompt, previewCustom, systemPromptPreview } from '../packages/codex-app-server/src/system-prompt.js'
 import { attachDeveloperInstructions } from '../packages/codex-app-server/src/structured.js'
 
-const PERSONA = 'You are a coding agent powered by the {{model}} model, working inside OpenClaude Desktop.'
+const PERSONA = 'You are a coding agent powered by the {{model}} model, working inside Kyro.'
 
 test('normalizeSystemPrompt: non-blank strings only, newlines normalized, never capped', () => {
   assert.equal(normalizeSystemPrompt('  You are X.\r\n'), 'You are X.')
@@ -112,7 +112,7 @@ test('real registry: the listener is agent-scoped and replaces the built-in prom
   assert.match(result.before, /^You are a coding agent powered by the deepseek-flash model/)
   assert.equal(result.text, "You are Captain Whale (deepseek-flash) in /w. Always start replies with 'Arrr'.\n\nWorkflow agent rules.\n\nUse pnpm.")
   assert.deepEqual(result.custom.tools.map((t) => t.name), ['bash'], 'tools are still sent as schemas')
-  assert.equal(result.otherAgent, 'You are a coding agent powered by the deepseek-flash model, working inside OpenClaude Desktop.\n\nUse bash carefully.\n\nYour working directory is /w.', 'other agents keep the built-in prompt')
+  assert.equal(result.otherAgent, 'You are a coding agent powered by the deepseek-flash model, working inside Kyro.\n\nUse bash carefully.\n\nYour working directory is /w.', 'other agents keep the built-in prompt')
   assert.doesNotMatch(result.otherAgent, /Captain Whale/)
   assert.equal(result.noProject, "You are Captain Whale (deepseek-flash) in /w. Always start replies with 'Arrr'.\n\nWorkflow agent rules.")
   assert.equal(result.cleared, result.before, 'null restores the built-in prompt')
@@ -140,7 +140,7 @@ test('systemPromptPreview: with an agent (exact) and without one (global layer +
   assert.deepEqual(result.withAgent.sections, [{ name: SYSTEM_PROMPT_SECTION, chars: 21 }, { name: INSTRUCTIONS_SECTION, chars: 16 }])
   assert.deepEqual(result.withAgent.tools, ['bash'])
   assert.deepEqual(result.withAgent.variables, { provider: 'deepseek-official', model: 'deepseek-pro', cwd: '/repo' })
-  assert.equal(result.withAgent.defaultText, 'You are a coding agent powered by the deepseek-pro model, working inside OpenClaude Desktop.\n\nUse bash carefully.\n\nYour working directory is /repo.')
+  assert.equal(result.withAgent.defaultText, 'You are a coding agent powered by the deepseek-pro model, working inside Kyro.\n\nUse bash carefully.\n\nYour working directory is /repo.')
   assert.doesNotMatch(result.withAgent.defaultText, /Preview project|Thread project/, 'the built-in default carries no customization')
   assert.match(result.withAgent.defaultTemplate, /powered by the \{\{model\}\} model[\s\S]*Your working directory is \{\{cwd\}\}\.$/, 'the template keeps the references')
   assert.equal(interpolateLoose(result.withAgent.defaultTemplate, result.withAgent.variables), result.withAgent.defaultText, 'pasting the template back gives the built-in text')

@@ -1,12 +1,12 @@
 {
-  "name": "code-desktop-deepseek-core",
+  "name": "kyro-core",
   "private": true,
   "type": "module",
-  "description": "DeepSeek Harness runtime + Codex app-server compatible bridge for OpenClaude Desktop",
+  "description": "Kyro core: the agent runtime and its Codex app-server compatible bridge",
   "dependencies": {
     "@code-desktop/dsh-code-desktop-app": "file:./packages/code-desktop-app",
     "@code-desktop/dsh-codex-app-server": "file:./packages/codex-app-server",
-    "@deepseek-ai/cordis-plugin-group": "~1.0.4\r",
+    "@deepseek-ai/cordis-plugin-group": "~1.0.4",
     "@deepseek-ai/dsh": "0.2.0-rc.2",
     "@deepseek-ai/dsh-agent": "file:vendor-packages/deepseek-ai-dsh-agent-0.2.0-rc.2-c6394d544093.tgz",
     "@deepseek-ai/dsh-agent-loop": "file:vendor-packages/deepseek-ai-dsh-agent-loop-0.2.0-rc.2-4c9ec4f832ad.tgz",

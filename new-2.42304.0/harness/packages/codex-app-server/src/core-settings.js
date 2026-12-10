@@ -1,5 +1,5 @@
 // DeepSeek's own settings pages (the official client's Plugins › Official Shell, Agent loop, Subagent and Web search
-// pages) for OpenClaude Desktop's Settings › Code: codeDesktop/settings/read|write over dsh-settings (ctx.settings), which edits
+// pages) for Kyro's Settings › Code: codeDesktop/settings/read|write over dsh-settings (ctx.settings), which edits
 // the live volatile fields of those profile entries and persists them in the active profile's patch.
 //
 // Only these fields are offered, each read from the redacted descriptor (its effective value, the schema default, and
@@ -48,7 +48,7 @@ export function coreSettingsRead(settings, { platform = process.platform } = {})
     if (!form) continue
     const value = form.value && typeof form.value === 'object' ? form.value[field.key] : undefined
     const user = form.user && typeof form.user === 'object' ? form.user[field.key] : undefined
-    // The default a reset returns to: the value beneath the profile override (OpenClaude Desktop's own profile may set one),
+    // The default a reset returns to: the value beneath the profile override (Kyro's own profile may set one),
     // else the schema's.
     const base = form.base && typeof form.base === 'object' && form.base[field.key] !== undefined ? form.base[field.key] : schemaDefault(form.schema, field.key)
     out.push({ ns: field.ns, key: field.key, type: field.type, ...(field.unit ? { unit: field.unit } : {}), ...(field.min !== undefined ? { min: field.min, max: field.max } : {}),
@@ -61,7 +61,7 @@ export function coreSettingsRead(settings, { platform = process.platform } = {})
 export async function coreSettingsWrite(settings, params = {}, { platform = process.platform } = {}) {
   const field = CORE_SETTING_FIELDS.find((entry) => entry.ns === params.ns && entry.key === params.key)
   if (!field) throw new RpcError(-32602, 'Unknown setting.')
-  if (settings.writable !== true) throw new RpcError(-32600, 'The DeepSeek profile can’t be changed from here.')
+  if (settings.writable !== true) throw new RpcError(-32600, 'The Kyro profile can’t be changed from here.')
   let value = params.value ?? null
   if (value !== null && field.type === INT) {
     if (!Number.isSafeInteger(value) || value < field.min || value > field.max) throw new RpcError(-32602, `Enter a whole number from ${field.min} to ${field.max}.`)

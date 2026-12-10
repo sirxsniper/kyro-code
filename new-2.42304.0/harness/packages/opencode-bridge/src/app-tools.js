@@ -1,5 +1,5 @@
 /**
- * OpenClaude Desktop's own tools: the local MCP server "code_desktop" (app/electron/agent-tools-server.mjs) every core runs
+ * Kyro's own tools: the local MCP server "code_desktop" (app/electron/agent-tools-server.mjs) every core runs
  * for the app's sessions only. The app starts the bridge with
  *   CODE_DESKTOP_AGENT_TOOLS_SERVER  {"name":"code_desktop","command":…,"args":[…],"env":{…}}
  *   CODE_DESKTOP_AGENT_TOOLS_SOCKET / CODE_DESKTOP_AGENT_TOOLS_TOKEN  the app's channel and its secret
@@ -15,7 +15,7 @@ export const DEFAULT_APP_TOOLS_NAME = 'code_desktop'
 export const DEFAULT_DEVTOOLS_NAME = 'chrome-devtools'
 
 /**
- * Root-session-only tools on OpenClaude Desktop's `code_desktop` MCP server:
+ * Root-session-only tools on Kyro's `code_desktop` MCP server:
  *   - mainOnly: true (Workflow, WorkflowStop, CronCreate, mark_chapter, set_session_title)
  *   - group "turn" / ccd_turn (update_plan, wrap_up — refused on sub-agents)
  *   - load_tools (shared-server group loader that would mutate the root session's tool list)
@@ -71,7 +71,7 @@ export const MAIN_ONLY_APP_TOOLS = Object.freeze([
 ])
 
 export const WORKER_SUBAGENT_DESCRIPTION =
-  "Token-efficient coding and testing worker with full file edit, search, and shell access, without OpenClaude Desktop preview/UI MCP tools or nested subagents. Prefer this over 'general' for code edits, refactors, builds, and tests that do not need preview or browser tools."
+  "Token-efficient coding and testing worker with full file edit, search, and shell access, without Kyro preview/UI MCP tools or nested subagents. Prefer this over 'general' for code edits, refactors, builds, and tests that do not need preview or browser tools."
 
 /** {name, command, args, env} (env: the server's own variables) or null. */
 export function appToolsServer(env = process.env) {

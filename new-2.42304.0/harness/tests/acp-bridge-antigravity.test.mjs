@@ -3599,13 +3599,13 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
       properties: {
         q1: {
           type: 'string',
-          title: '改动要落在 OpenClaude Desktop 哪一代?',
+          title: '改动要落在 Kyro 哪一代?',
           oneOf: [{ const: '1', title: 'v0.3' }, { const: '2', title: 'v0.2' }],
         },
         q1_other: {
           type: 'string',
           title: 'Other',
-          description: 'Optional free-form answer to: 改动要落在 OpenClaude Desktop 哪一代?',
+          description: 'Optional free-form answer to: 改动要落在 Kyro 哪一代?',
         },
       },
     }
@@ -3683,7 +3683,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
     assert.equal(req1.method, 'item/tool/requestUserInput')
     assert.equal(req1.params.questions.length, 1, 'single question must not split into 2 pages')
     assert.equal(req1.params.questions[0].id, 'q1')
-    assert.equal(req1.params.questions[0].question, '改动要落在 OpenClaude Desktop 哪一代?')
+    assert.equal(req1.params.questions[0].question, '改动要落在 Kyro 哪一代?')
     assert.equal(req1.params.questions[0].header, '')
     assert.equal(req1.params.questions[0].isOther, true)
     assert.equal(req1.params.questions[0].multiSelect, false)

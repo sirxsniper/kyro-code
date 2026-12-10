@@ -50,8 +50,8 @@ export function shellWrapperV2({ shell = '/bin/zsh', sandboxDir, sandboxExec = '
   const quoted = (value) => `'${String(value).replaceAll("'", `'\\''`)}'`
   return [
     '#!/bin/sh',
-    '# OpenClaude Desktop: runs OpenCode 2.x\'s shell commands inside the session\'s sandbox (opencode-bridge src/v2/sandbox.js).',
-    // OpenClaude Desktop's tools channel (app-tools.js) is for the code_desktop server only, never the agent's commands.
+    '# Kyro: runs OpenCode 2.x\'s shell commands inside the session\'s sandbox (opencode-bridge src/v2/sandbox.js).',
+    // Kyro's tools channel (app-tools.js) is for the code_desktop server only, never the agent's commands.
     'unset CODE_DESKTOP_AGENT_TOOLS_SOCKET CODE_DESKTOP_AGENT_TOOLS_TOKEN CODE_DESKTOP_AGENT_TOOLS_SERVER',
     'profile=',
     'if [ -n "$OPENCODE_SESSION_ID" ]; then',

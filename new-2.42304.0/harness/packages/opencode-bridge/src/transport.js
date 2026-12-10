@@ -47,6 +47,13 @@ export class LineTransport {
     this.reader = readline.createInterface({ input: this.input, crlfDelay: Infinity })
     this.reader.on('line', (line) => this.receive(line))
     this.reader.on('close', () => this.close())
+    // A write to a client that went away (EPIPE, or EOF on a Windows pipe) arrives as an 'error' event on the
+    // output stream: unhandled, it is an uncaught exception and the core exits. Treat it as a disconnect, as
+    // the ACP bridge's transport does.
+    this.output.on?.('error', (error) => {
+      this.handlers.log?.(`transport: output closed (${error?.code || error?.message || error})`)
+      this.close()
+    })
   }
 
   receive(line) {

@@ -465,7 +465,7 @@ test('plugin shell.create.before forces the wrapper; mcp.transform disables the 
   assert.equal(servers.get('theirs').disabled, undefined)
   assert.equal(servers.has('absent'), false)
   assert.deepEqual(servers.get('code_desktop'), { type: 'local', command: ['/app/node', '/app/tools.mjs'], environment: { MODE: 'x', CODE_DESKTOP_AGENT_TOOLS_TOKEN: 'tok' }, codemode: false, timeout: { execution: 600000 } })
-  // Turned off in Connectors: OpenClaude Desktop's own server is not set again.
+  // Turned off in Connectors: Kyro's own server is not set again.
   fs.writeFileSync(path.join(state, 'mcp.json'), JSON.stringify({ disabled: ['code_desktop'] }))
   servers.set('code_desktop', { type: 'local', command: ['x'] })
   transforms.mcp(editor)
