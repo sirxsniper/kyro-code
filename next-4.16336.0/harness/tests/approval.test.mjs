@@ -146,7 +146,7 @@ test('extra roots: a `..` after a symlink is resolved as Harness resolves it, ne
     // POSIX follows link before `..`; Windows resolves `..` by text first, as its own file APIs do. Either way the
     // spelling with `..` is refused below.
     assert.equal(await canonicalTarget(climbing), process.platform === 'win32' ? path.join(extra, 'secret.txt') : path.join(outside, 'secret.txt'))
-    assert.equal(await canonicalTarget(extra + '/missing/../x'), null)
+    assert.equal(await canonicalTarget(extra + '/missing/../x'), process.platform === 'win32' ? path.join(extra, 'x') : null)
     assert.equal(await writesInsideRoots(writeCall(climbing, path.join(base, 'elsewhere')), [extra]), false)
     // The user added a parent of cwd; the model planted cwd/esc -> outside and
     // writes `esc/../evil`. The projected item reads cwd/evil (inside the root);
