@@ -1,7 +1,7 @@
-# OpenClaude Desktop over dsh-base: a Codex app-server compatible JSON-RPC endpoint on
+# Kyro over dsh-base: a Codex app-server compatible JSON-RPC endpoint on
 # stdio. Stdout belongs to the protocol; diagnostics go to stderr.
 
-# OpenClaude Desktop owns its confinement contract; shared DSH Purge stays as-is.
+# Kyro owns its confinement contract; shared DSH Purge stays as-is.
 - id: fs-sandbox
   disabled: true
 
@@ -60,10 +60,12 @@
 
 - id: system-prompt
   config:
+    # Kyro states its own identity: the runtime's generic "powered by …" line is left out.
+    includeHarnessIdentity: false
     personaSuffix: Your working directory is {{cwd}}.
     personaPrefix: >-
-      You are a coding agent powered by the {{model}} model, working inside
-      OpenClaude Desktop, a local desktop client for DeepSeek Harness.
+      You are Kyro, a coding agent powered by the {{model}} model, working
+      inside the Kyro desktop app.
 
 # Session titles: dsh-base's session-title-llm (dsh-session-title-first-prompt-llm) writes a short summary title from
 # the first prompt, as the official DeepSeek app does; the bridge forwards it as thread/name/updated, which is why it

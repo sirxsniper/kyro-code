@@ -29,7 +29,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { LineTransport, RpcError, METHOD_NOT_FOUND, INVALID_PARAMS, invalidParams } from './transport.js'
 import { coreSettingDefs, coreSettingValue, coreSettingsEnv, coreSettingsView, storedCoreSettings } from './core-settings.js'
 import { AgentServer } from './server.js'
@@ -75,13 +75,13 @@ export const BRIDGE_VERSION = '0.1.0'
  * paths or leading `/` tokens so v2's splitSessionText keeps it in split.fixed (KV-cache safe).
  */
 export const OPENCODE_PROGRESS_NOTE = [
-  'Working visibly in OpenClaude Desktop:',
+  'Working visibly in Kyro:',
   '- Task list: for any non-trivial task with 3+ steps, call `code_desktop_update_plan` alongside your first tool call (3–8 short steps, step 1 `in_progress`, rest `pending`) and advance it as milestones finish. Skip it for quick 1–2 step tasks.',
   '- Shell descriptions: on every `shell` tool call, always fill `description` with a short 3–8 word imperative phrase describing the intent (e.g. "Check git status", "Build and package app", "Search capture handlers").',
   '- Concise progress updates: your thinking blocks are collapsed from the user. Stay silent and answer directly on quick lookups (1–3 tool calls). On longer multi-step tasks, write one short sentence (~10–25 words) in the user’s language right before your tool call at major milestones (starting investigation, root cause found before editing, before running tests or builds, or hitting a blocker — never go more than 5–6 tool rounds in silence, and aim for 2–4 brief updates total). Skip filler ("Sure!", "Let me check"), do not narrate routine reads, and do not repeat what the task list already shows.',
   '',
   'Subagent & context efficiency:',
-  '- Prefer scoped subagents: use `explore` for pure read-only research and search, use `worker` for code edits, builds, and tests that do not need OpenClaude Desktop preview or browser tools (zero MCP schema overhead), and reserve `general` for tasks that actually need preview or UI verification.',
+  '- Prefer scoped subagents: use `explore` for pure read-only research and search, use `worker` for code edits, builds, and tests that do not need Kyro preview or browser tools (zero MCP schema overhead), and reserve `general` for tasks that actually need preview or UI verification.',
   '- Extract shared context once: before launching parallel subagents that rely on the same reference diff or spec, write a scoped patch or summary file once in the parent (`git diff -- <paths>`) and pass its path and target line anchors instead of having every subagent run full-repo `git diff`.',
   '- Scope large outputs and batch reads: pass explicit paths to `git diff -- <paths>`, locate sections in large outputs with `grep -n` or `rg -n` and read targeted line ranges instead of dumping whole files, and batch multi-file discovery and issue parallel reads and edits.',
 ].join('\n')
@@ -112,7 +112,7 @@ const SESSION_CURSOR = 'oc:'
 const SESSION_CURSOR_V2 = 'oc2:'
 // OpenCode 2.x's built-in agents (agent.ts has no `native` flag), including the bridge's `worker` subagent.
 const BUILTIN_AGENTS_V2 = new Set(['build', 'plan', 'general', 'explore', 'worker', 'compaction', 'title', 'summary'])
-/** The OpenClaude Desktop workflow runner's clientInfo.name (app/electron/workflow-child.mjs), and its agents' session title. */
+/** The Kyro workflow runner's clientInfo.name (app/electron/workflow-child.mjs), and its agents' session title. */
 const WORKFLOW_CLIENT = 'code-desktop-workflows'
 /** Removes workflow-runs/<pid> folders (a runner bridge's generated config) whose process is gone. */
 function sweepRunnerFolders(stateDir) {
@@ -205,7 +205,7 @@ export function capabilitiesFor(flavor, api = flavor?.api ?? 'v1', options = {})
     livePermissions: true,
     toolSelection: true,
     codeStats: true,
-    // turn/start outputSchema (OpenClaude Desktop's /workflow runner): 2.x's prompt has no format, so its runner asks
+    // turn/start outputSchema (Kyro's /workflow runner): 2.x's prompt has no format, so its runner asks
     // for JSON in the prompt instead (main.cjs runnerStructuredOutput).
     structuredOutput: !v2,
     sideQuestion: true,
@@ -252,7 +252,7 @@ export function capabilitiesFor(flavor, api = flavor?.api ?? 'v1', options = {})
     ...(flavor.id === 'mimo' ? { mcpSampling: true } : {}),
     // codeDesktop/references/list: OpenCode's `references` (named repos and folders), offered in the app's @ menu.
     references: flavor.id === 'opencode',
-    // OpenClaude Desktop keeps its config changes in its own overlay (1.x: OPENCODE_CONFIG_DIR; 2.x: OPENCODE_CONFIG,
+    // Kyro keeps its config changes in its own overlay (1.x: OPENCODE_CONFIG_DIR; 2.x: OPENCODE_CONFIG,
     // v2/config.js), never in the user's file.
     configOverlay: true,
     // codeDesktop/history/import: MiMo imports other tools' sessions on request (Settings › Code).
@@ -282,7 +282,7 @@ export function capabilitiesFor(flavor, api = flavor?.api ?? 'v1', options = {})
     agentsWrite: true,
     // Settings › Code › '{core} settings' (codeDesktop/coreSettings/read|write, core-settings.js).
     coreSettings: true,
-    // Dynamic workflows on OpenClaude Desktop's engine: an agent() opts.disallowedTools entry turns these tools off for that
+    // Dynamic workflows on Kyro's engine: an agent() opts.disallowedTools entry turns these tools off for that
     // agent through thread/start codeDesktop.tools.disabled (Claude tool name → this agent's own tool ids): web fetch,
     // web and code search, and sub-agents (OpenCode's `task`; MiMo's `actor`, since its `task` is the work-item list).
     // OpenCode 2.x has no codesearch, and its sub-agent tool is `subagent`.
@@ -295,7 +295,7 @@ export function capabilitiesFor(flavor, api = flavor?.api ?? 'v1', options = {})
     // .disabled_tools (as on Codex; tools.js mcpConfigSelection), against the servers config/read lists.
     workflowMcpSwitches: true,
     // The agent sends every MCP tool definition with each model request and reads the list again on tools/list_changed:
-    // OpenClaude Desktop's long, rarely used tool groups wait behind its load_tools tool (core-registry.mjs deferAppTools).
+    // Kyro's long, rarely used tool groups wait behind its load_tools tool (core-registry.mjs deferAppTools).
     deferAppTools: true,
     unsupportedMethods: v2 ? ['thread/rollback'] : ['thread/rollback', 'thread/backgroundTerminals/terminate'],
     agent: flavor.id,
@@ -350,7 +350,7 @@ export function samplingSummary(metadata = {}, patterns = []) {
 /** Why account/logout can't remove a credential, and where the user removes it instead. */
 export function signOutElsewhere(flavor, providers) {
   const where = (provider) => ({
-    env: `${provider.name} reads its key from an environment variable; unset it and restart OpenClaude Desktop`,
+    env: `${provider.name} reads its key from an environment variable; unset it and restart Kyro`,
     settings: `${provider.name} is a provider in Settings › Models; remove it there`,
     config: `${provider.name}'s key is in your ${flavor.name} config file; remove it there`,
     none: `${provider.name} needs no sign-in`,
@@ -582,7 +582,7 @@ export class Bridge {
     this.config = flavor?.api === 'v2' ? new BridgeConfigV2({ flavor, stateDir, env }) : new BridgeConfig({ flavor, stateDir, env })
     // Generated-config folders of workflow runners that are gone (config.js runnerDir).
     if (!this.config.runnerDir) sweepRunnerFolders(stateDir)
-    // OpenClaude Desktop's own tools server (app-tools.js; registered by the config overlay), or null.
+    // Kyro's own tools server (app-tools.js; registered by the config overlay), or null.
     this.appTools = appToolsServer(env)
     this.devtools = this.appTools ? devtoolsServer(env) : null
     this.store = new ThreadStore(stateDir)
@@ -691,7 +691,7 @@ export class Bridge {
       if (!this.closed) return
       await server?.stop().catch(() => {})
       if (server && this.server === server) this.server = null
-      throw new RpcError(-32000, 'OpenClaude Desktop core stopped.')
+      throw new RpcError(-32000, 'Kyro core stopped.')
     }
     let server
     try {
@@ -758,7 +758,7 @@ export class Bridge {
     }
   }
 
-  /** codeDesktop/coreSettings/read: the flavor's settings and where OpenClaude Desktop keeps them. */
+  /** codeDesktop/coreSettings/read: the flavor's settings and where Kyro keeps them. */
   coreSettingsRead() {
     return { file: this.settingsFile, settings: coreSettingsView(coreSettingDefs(this.flavor), storedCoreSettings(this.settings(), this.flavor)) }
   }
@@ -933,7 +933,7 @@ export class Bridge {
 
   /**
    * MiMo's bash {interactive:true} (tool/bash-interactive.ts) waits, with no timeout, for a client to run the command
-   * in a terminal and POST /bash-interactive/:id/reply. OpenClaude Desktop has no terminal for it, so the bridge answers at
+   * in a terminal and POST /bash-interactive/:id/reply. Kyro has no terminal for it, so the bridge answers at
    * once with a failure the model can act on (rerun it non-interactively, or ask the user to run it), instead of the
    * turn hanging on '(waiting for user interaction...)' until it is stopped.
    */
@@ -943,12 +943,12 @@ export class Bridge {
     const owners = [...this.threads.values()].map((thread) => this.store.get(thread.id)?.cwd).filter((root) => typeof root === 'string' && cwd && (cwd === root || cwd.startsWith(root.endsWith('/') ? root : `${root}/`)))
     const instance = typeof directory === 'string' && directory ? directory : owners.sort((a, b) => b.length - a.length)[0] ?? cwd ?? this.homeDir()
     const command = typeof props.command === 'string' ? props.command : ''
-    // With OpenClaude Desktop's tools the session has the app's Terminal panel: the command can run there, where the user
+    // With Kyro's tools the session has the app's Terminal panel: the command can run there, where the user
     // types the answers (a password, a y/N prompt) and the model reads the result back.
     const prefix = this.appTools ? appToolsPrefix(this.appTools) : null
     const output = prefix
       ? `\`${command}\` needs someone at a terminal, so it was not run here. Run it in the Terminal panel beside this conversation instead: call ${prefix}run_in_terminal with this command (the user approves it, then answers its prompts there), tell the user what to type, and check the result with ${prefix}read_terminal. If it can run non-interactively (for example with --yes / -y or input piped in), rerun it that way instead.`
-      : `OpenClaude Desktop can't run interactive commands, so \`${command}\` was not run. Rerun it non-interactively (for example with --yes / -y, a non-interactive flag, or input piped in), or ask the user to run it in their own terminal and tell you the result.`
+      : `Kyro can't run interactive commands, so \`${command}\` was not run. Rerun it non-interactively (for example with --yes / -y, a non-interactive flag, or input piped in), or ask the user to run it in their own terminal and tell you the result.`
     await this.api('POST', `/bash-interactive/${encodeURIComponent(props.id)}/reply`, { directory: instance, body: { output, exitCode: 1 } })
   }
 
@@ -1100,7 +1100,7 @@ export class Bridge {
   /** thread/start's session. `created(info)` hears of it as soon as the agent made it (an import deletes it on failure). */
   async createThread(params, { created = null } = {}) {
     const cwd = await this.normalizeCwd(params.cwd)
-    // A workflow agent's session (the OpenClaude Desktop workflow runner's own connection, workflow-child.mjs) is named up
+    // A workflow agent's session (the Kyro workflow runner's own connection, workflow-child.mjs) is named up
     // front: nobody sees its title, and OpenCode and MiMo would spend a model request generating one per agent
     // (SessionPrompt.ensureTitle skips a session created with a title).
     const workflowAgent = this.clientName === WORKFLOW_CLIENT
@@ -1347,7 +1347,7 @@ export class Bridge {
       cliVersion: `${this.flavor.id} ${this.agentVersion()}`, originator: null,
       source: parent ? { subAgent: { thread_spawn: { parent_thread_id: parent, depth: 1, agent_path: null, agent_nickname: meta.agentLabel ?? null, agent_role: null } } } : 'appServer',
       threadSource: null, agentNickname: parent ? meta.agentLabel ?? null : null, agentRole: null, gitInfo: null, name, turns: [],
-      // A session MiMo imported from Claude Code, Codex or OpenCode (OpenClaude Desktop extension: the app labels it).
+      // A session MiMo imported from Claude Code, Codex or OpenCode (Kyro extension: the app labels it).
       ...(Object.keys(codeDesktop).length ? { codeDesktop } : {}),
     }
   }
@@ -1565,7 +1565,7 @@ export class Bridge {
 
   /**
    * Server names for mcpToolCall attribution: a folder's own list once read (refreshMcpNames), else the last one read
-   * anywhere. OpenClaude Desktop's own server (app-tools.js) is always one, cache or not.
+   * anywhere. Kyro's own server (app-tools.js) is always one, cache or not.
    */
   knownMcpNames(directory) {
     const names = (directory && this.mcpNamesByDir?.get(directory)) || this.cachedMcpNames || []
@@ -1574,7 +1574,7 @@ export class Bridge {
 
   /**
    * Whether a permission ask names a connector tool its server annotates read-only (tools/list annotations, cached per
-   * server config): such a tool needs no card in any mode, as for Codex. OpenClaude Desktop's own server is answered elsewhere.
+   * server config): such a tool needs no card in any mode, as for Codex. Kyro's own server is answered elsewhere.
    */
   async readOnlyMcpTool(directory, permission) {
     if (typeof permission !== 'string' || !permission || BUILTIN_ASKS.has(permission)) return false
@@ -1894,7 +1894,7 @@ export class Bridge {
   // ------------------------------------------------------------------ dispatcher
 
   async handle(method, params = {}) {
-    if (this.closed) throw new RpcError(-32000, 'OpenClaude Desktop core is shutting down.')
+    if (this.closed) throw new RpcError(-32000, 'Kyro core is shutting down.')
     params = params ?? {}
     switch (method) {
       case 'initialize': {
@@ -3023,7 +3023,7 @@ export class Bridge {
     let file = null
     try { file = spec.startsWith('file:') ? fileURLToPath(spec) : path.isAbsolute(spec) ? spec : null } catch {}
     const parent = file ? path.dirname(file) : ''
-    // The bridge's own overlay folder: its session plugin, and paths an OpenClaude Desktop entry resolved to (that row is listed
+    // The bridge's own overlay folder: its session plugin, and paths a Kyro entry resolved to (that row is listed
     // from the bridge's settings instead).
     if (file && file.startsWith(`${this.config.configDir}${path.sep}`)) return { kind: 'bridge' }
     if (file && /\.(ts|js)$/.test(file) && /^plugins?$/.test(path.basename(parent))) {
@@ -3045,7 +3045,7 @@ export class Bridge {
     let readOnly
     switch (origin.kind) {
       case 'codeDesktop':
-        en = `Added in OpenClaude Desktop: ${spec}`; zh = `在 OpenClaude Desktop 中添加：${spec}`; readOnly = null
+        en = `Added in Kyro: ${spec}`; zh = `在 Kyro 中添加：${spec}`; readOnly = null
         break
       case 'globalFolder':
         en = `Loaded automatically from your ${agent} plugins folder: ${shown}`; zh = `从你的 ${agent} 插件文件夹自动加载：${shown}`
@@ -3170,14 +3170,14 @@ export class Bridge {
       case 'codeDesktop/plugin/cancelInstall': return { cancelled: false }
       case 'codeDesktop/plugin/setEnabled': {
         const spec = own.installed.find((candidate) => candidate === params.pluginName || pluginName(candidate) === params.pluginName)
-        if (!spec) throw invalidParams('Only plugins added in OpenClaude Desktop can be switched here.')
+        if (!spec) throw invalidParams('Only plugins added in Kyro can be switched here.')
         own.disabled = params.enabled === false ? [...new Set([...own.disabled, spec])] : own.disabled.filter((other) => other !== spec)
         await save()
         return { enabled: params.enabled !== false }
       }
       case 'codeDesktop/plugin/remove': {
         const spec = own.installed.find((candidate) => candidate === params.pluginName || pluginName(candidate) === params.pluginName)
-        if (!spec) throw invalidParams('Only plugins added in OpenClaude Desktop can be removed here.')
+        if (!spec) throw invalidParams('Only plugins added in Kyro can be removed here.')
         own.installed = own.installed.filter((other) => other !== spec)
         own.disabled = own.disabled.filter((other) => other !== spec)
         await save()
@@ -3521,7 +3521,7 @@ export class Bridge {
     // OpenCode 2.x: sign-ins being watched (v2/account.js) stop polling a server that is going away.
     if (this.v2) { for (const login of this.logins.values()) login.controller?.abort(); clearTimeout(this.v2.accountTimer); clearTimeout(this.v2.pluginTimer) }
     this.stopEvents?.()
-    for (const thread of this.threads.values()) thread.close('OpenClaude Desktop core stopped.')
+    for (const thread of this.threads.values()) thread.close('Kyro core stopped.')
     // A workflow runner's bridge takes its agents' sessions with it (the runner never deletes them itself).
     // (Only while the agent server still runs: a dead one is not restarted for it; the app's next sweep gets them.)
     const server = this.server
@@ -3717,7 +3717,7 @@ export class LiveThread {
   subagentName() { return this.root ? subagentNameOf(this.info) : null }
 
   /**
-   * The OpenClaude Desktop session id this thread (or its root) names on `code_desktop` calls, or null for sessionless
+   * The Kyro session id this thread (or its root) names on `code_desktop` calls, or null for sessionless
    * helper threads, `/btw` side sessions, workflow runner agents, or sessions whose written runtime file has none.
    */
   appToolsSession() {
@@ -4200,7 +4200,7 @@ export class LiveThread {
     const root = this.rootThread
     const appSession = this.appToolsSession()
     const hasAppTools = Boolean(this.bridge.appTools && appSession)
-    // MiMo's MCP client never hands a server's instructions to the model: OpenClaude Desktop's (the preview auto-verify
+    // MiMo's MCP client never hands a server's instructions to the model: Kyro's (the preview auto-verify
     // workflow) go with the session's own.
     // With the user's own system prompt nothing the system wrote goes with it (root.custom.systemPrompt).
     const appToolsText = this.bridge.flavor.id === 'mimo' && !root.custom?.systemPrompt && hasAppTools ? this.bridge.appTools?.instructions ?? null : null
@@ -4221,7 +4221,7 @@ export class LiveThread {
       // A sub-agent gets the root's custom prompt too, so no built-in prose reaches it either.
       root: root.id, cwd: this.cwd, systemPrompt: root.custom?.systemPrompt ?? null, instructions: this.root ? null : instructions,
       modelParams: root.custom?.modelParams ?? null, sandbox: sandboxPolicy(root.permission, { cwd: root.cwd, tmp: this.bridge.tmpRoots }), editGuard,
-      // OpenClaude Desktop's tools: the plugin names the app thread (the root, for a sub-agent) on each call of one of them.
+      // Kyro's tools: the plugin names the app thread (the root, for a sub-agent) on each call of one of them.
       ...(hasAppTools ? { appTools: { prefix: appToolsPrefix(this.bridge.appTools), session: appSession } } : {}),
       // One-shot /compact instructions (thread/compact/start codeDesktop.instructions), read by the plugin's compact hook.
       ...(this.pendingCompactInstructions ? { compactInstructions: this.pendingCompactInstructions } : {}),
@@ -4386,7 +4386,7 @@ export class LiveThread {
     await this.bridge.loadCompaction(this.cwd).catch(() => {})
     const { parts, command } = await this.parts(params.input)
     // A command that runs MiMo's workflow tool (deep-research) while the thread withholds the tool (Dynamic workflows off,
-    // or OpenClaude Desktop's engine chosen): refused before the model starts a turn it cannot finish.
+    // or Kyro's engine chosen): refused before the model starts a turn it cannot finish.
     if (command && this.bridge.flavor.id === 'mimo' && this.rootThread.dynamicWorkflows !== true) {
       const entry = await this.bridge.api('GET', '/command', { directory: this.cwd }).then((list) => (Array.isArray(list) ? list : []).find((candidate) => candidate?.name === command), () => null)
       if (this.bridge.commandNeedsWorkflowTool(entry)) throw new RpcError(INVALID_PARAMS, `/${command} runs a MiMo workflow. Turn on Dynamic workflows in Settings › Dynamic workflows, with MiMo's own workflow engine, to use it.`)
@@ -4932,7 +4932,7 @@ export class LiveThread {
 
   /**
    * MiMo's workflow events (workflow/events.ts) for this session's top-level runs. A run that starts again after the call
-   * that started it ended was resumed (OpenClaude Desktop's Resume, the model's resume call, another client): its card follows
+   * that started it ended was resumed (Kyro's Resume, the model's resume call, another client): its card follows
    * it. A phase or the run's end re-reads it at once.
    */
   onWorkflowEvent(type, props) {
@@ -5192,7 +5192,7 @@ export class LiveThread {
 
   /**
    * OpenCode saves a call's input while the call runs (session/processor.ts, a copy taken before the plugin's
-   * tool.execute.before added the session argument, or after), so a finished call of OpenClaude Desktop's own tools can keep
+   * tool.execute.before added the session argument, or after), so a finished call of Kyro's own tools can keep
    * the argument in its stored part. The model never sees it (the plugin's experimental.chat.messages.transform drops
    * it from every step's history); the stored part is saved back without it once the call ended (PATCH part.update),
    * for exports, shares and other clients. MiMo runs the hook's copy and stores none.
@@ -5258,7 +5258,7 @@ export class LiveThread {
     const decision = decide(root.permission, request, { tool, readTools: this.bridge.readTools(), cwd: root.cwd, grants: root.sessionGrants, planDirs: this.bridge.planDirs(root.cwd), agentDirs, readOnlyTool, noUser: root.noUser() })
     const reply = (value, message) => this.bridge.api('POST', `/permission/${encodeURIComponent(request.id)}/reply`, { directory: this.cwd, body: { reply: value, ...(message ? { message } : {}) } })
       .catch((error) => this.bridge.log(`permission reply ${request.id}: ${error?.message}`))
-    // OpenClaude Desktop's own tools need no card here: the app asks the user itself where it matters (as for Codex).
+    // Kyro's own tools need no card here: the app asks the user itself where it matters (as for Codex).
     if (this.bridge.appTools && typeof request.permission === 'string' && request.permission.startsWith(appToolsPrefix(this.bridge.appTools))) return reply('once')
     if (decision.action === 'allow') return reply('once')
     if (decision.action === 'reject') return reply('reject', decision.reason)
@@ -5466,7 +5466,9 @@ Object.assign(LiveThread.prototype, THREAD_V2, ASKS_V2)
 
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.pdf': 'application/pdf', '.svg': 'image/svg+xml' }
 const mimeOf = (file, fallback) => MIME[path.extname(file).toLowerCase()] ?? fallback
-const pathUrl = (file) => 'file://' + encodeURI(file).replace(/#/g, '%23').replace(/\?/g, '%3F')
+// Windows: C:\\… must become file:///C:/… (pathToFileURL); encodeURI would keep the backslashes as %5C and read the
+// drive letter as a host. POSIX output stays byte-identical.
+const pathUrl = (file) => process.platform === 'win32' && path.win32.isAbsolute(file) ? pathToFileURL(file).href : 'file://' + encodeURI(file).replace(/#/g, '%23').replace(/\?/g, '%3F')
 
 /**
  * OpenCode's session.status {type:'retry', attempt, message, action?, next} (session/retry.ts, processor.ts): the

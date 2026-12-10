@@ -731,7 +731,7 @@ test('3. progress narration: enabled for all models, KV-cache safe under splitSe
   assert.equal(opencodeNeedsProgressNote(null), false)
 
   // Includes both progress narration and subagent/context efficiency guidance; free of path / leading-slash tokens so v2 splitSessionText keeps the entire note in split.fixed.
-  assert.match(OPENCODE_PROGRESS_NOTE, /^Working visibly in OpenClaude Desktop:/m)
+  assert.match(OPENCODE_PROGRESS_NOTE, /^Working visibly in Kyro:/m)
   assert.match(OPENCODE_PROGRESS_NOTE, /`code_desktop_update_plan`/)
   assert.match(OPENCODE_PROGRESS_NOTE, /"first_task"/)
   assert.match(OPENCODE_PROGRESS_NOTE, /"continuation"/)

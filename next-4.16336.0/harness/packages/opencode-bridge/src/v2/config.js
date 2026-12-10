@@ -6,14 +6,14 @@
  *   OPENCODE_CONFIG=<state>/config-v2/opencode.json        above the user's global config, below a project's
  *     providers   Settings › Models custom providers, v2's own keys (`aisdk:` packages, settings.baseURL, keys only
  *                 as {env:CODE_DESKTOP_PROVIDER_KEY_<ROUTE>} references, never written here)
- *     mcp.servers Connectors added in Customize › Connectors (<state>/mcp.json) and OpenClaude Desktop's own
+ *     mcp.servers Connectors added in Customize › Connectors (<state>/mcp.json) and Kyro's own
  *                 code_desktop server with codemode:false (its tools stay direct tools, not behind Code Mode's
  *                 `execute`); the user's own servers turned off there are disabled by the plugin (plugin.js), since v2
  *                 drops an {enabled:false} entry; this file doesn't change then, so the plugin itself reloads MCP when
  *                 mcp.json's `disabled` list does
  *     permissions Customize › Skills switches ({action:'skill', resource, effect:'deny'}, by name and by every id
  *                 GET /api/skill gave that name: settings.json skillIdsV2)
- *     plugins     Plugins added in OpenClaude Desktop
+ *     plugins     Plugins added in Kyro
  *     websearch   false when '{core} settings' › web search is off (on or unset: OpenCode's own selection, so the
  *                 provider a user's own config chose stands)
  *     policies    provider.use deny `opencode` when '{core} settings' › OpenCode Zen models is off
@@ -137,7 +137,7 @@ export function toV2Mcp(value) {
 }
 
 /**
- * OpenClaude Desktop's own server as v2's `mcp.servers` entry: Code Mode off, tool calls up to 10 minutes. `runtimeDir`
+ * Kyro's own server as v2's `mcp.servers` entry: Code Mode off, tool calls up to 10 minutes. `runtimeDir`
  * (CODE_DESKTOP_OPENCODE_RUNTIME): v2 drops an argument a tool's schema doesn't list before the call reaches the server,
  * so the server names the calling session from the call's `_meta` and the bridge's runtime files there
  * (app/electron/agent-tools-opencode.mjs), not from 1.x's SESSION_ARG.
@@ -346,7 +346,7 @@ export class BridgeConfigV2 extends BridgeConfig {
       const server = toV2Mcp(entry)
       if (server) servers[name] = mcp.disabled.includes(name) ? { ...server, disabled: true } : server
     }
-    // OpenClaude Desktop's own tools (app-tools.js): never in a workflow runner's config.
+    // Kyro's own tools (app-tools.js): never in a workflow runner's config.
     const appTools = this.runnerDir ? null : appToolsServer(this.env)
     if (appTools && !mcp.disabled.includes(appTools.name)) servers[appTools.name] = appToolsEntryV2(appTools, this.runtimeDir)
     // The chrome-devtools server beside it (app-tools.js devtoolsServer), on the app's preview tabs.
@@ -383,7 +383,7 @@ export class BridgeConfigV2 extends BridgeConfig {
     return config
   }
 
-  /** The bridge plugin's options (plugin.js): the state folder, the wrapper, OpenClaude Desktop's own server. */
+  /** The bridge plugin's options (plugin.js): the state folder, the wrapper, Kyro's own server. */
   pluginOptions() {
     const appTools = this.runnerDir ? null : appToolsServer(this.env)
     const devtools = appTools ? devtoolsServer(this.env) : null
@@ -428,7 +428,7 @@ export class BridgeConfigV2 extends BridgeConfig {
     const shell = this.writeShell()
     writeAtomic(this.configPath, JSON.stringify(this.overlay(), null, 2) + '\n', 0o600)
     this.writePlugin()
-    // The {env:…} references of OpenClaude Desktop's tools server (app-tools.js) resolve in serve's environment.
+    // The {env:…} references of Kyro's tools server (app-tools.js) resolve in serve's environment.
     const appTools = appToolsServer(this.env) ? { CODE_DESKTOP_AGENT_TOOLS_SOCKET: this.env.CODE_DESKTOP_AGENT_TOOLS_SOCKET, CODE_DESKTOP_AGENT_TOOLS_TOKEN: this.env.CODE_DESKTOP_AGENT_TOOLS_TOKEN } : {}
     return {
       OPENCODE_CONFIG: this.configPath,

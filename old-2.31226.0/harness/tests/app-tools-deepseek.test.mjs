@@ -1,4 +1,4 @@
-// OpenClaude Desktop's own tools server ("code_desktop", app/electron/agent-tools-server.mjs) on the DeepSeek core
+// Kyro's own tools server ("code_desktop", app/electron/agent-tools-server.mjs) on the DeepSeek core
 // (packages/codex-app-server/src/app-tools.js): the real core, spawned with CODE_DESKTOP_AGENT_TOOLS_* pointing at a
 // fake app channel (the unix-socket protocol of app/electron/agent-tools-host.cjs), starts the stdio server for each
 // thread named by the thread id, its tools reach the model as mcp__code_desktop__<tool>, a call reaches the app
@@ -14,6 +14,7 @@ import path from 'node:path'
 import { LineTransport } from '../packages/acp-bridge/src/transport.js'
 import { appToolsServer, installAppTools, isAppTool, sessionToken } from '../packages/codex-app-server/src/app-tools.js'
 import { preExecuteDecision, childDecision } from '../packages/codex-app-server/src/approval.js'
+import { ipcPath } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const SERVER_SCRIPT = path.resolve(root, '../app/electron/agent-tools-server.mjs')
@@ -22,7 +23,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 /** The app's side of the channel: hello/welcome, list, call (agent-tools-host.cjs serve). */
 async function fakeChannel(dir, token) {
   const seen = { hellos: [], lists: 0, calls: [] }
-  const socketPath = path.join(dir, 's')
+  const socketPath = ipcPath(dir)
   const server = net.createServer((socket) => {
     let buffer = ''
     let hello = null
@@ -123,7 +124,7 @@ test('appToolsServer: parsed from the launch variables; absent or broken variabl
   assert.equal(plugged, 0)
 })
 
-test('Ask mode: OpenClaude Desktop tools run without a card, for the thread and its sub-agents', async () => {
+test('Ask mode: Kyro tools run without a card, for the thread and its sub-agents', async () => {
   assert.equal(isAppTool('mcp__code_desktop__preview_screenshot'), true)
   assert.equal(isAppTool('mcp__other__x'), false)
   const permission = { approvalPolicy: 'untrusted', mode: 'ask' }

@@ -2,7 +2,7 @@
 // servers in the background (core/src/mcp/index.ts reconcile: "Initial connections stay asynchronous"; GET /api/mcp
 // lists them `pending` meanwhile), the tool registry takes a connected server's tools in 100 ms later (tool/mcp.ts
 // debounces mcp.tools.changed), and a step runs with the tools registered when it starts (session/context.ts select).
-// A prompt sent meanwhile ran without OpenClaude Desktop's own tools and without every connector's: the whole first turn
+// A prompt sent meanwhile ran without Kyro's own tools and without every connector's: the whole first turn
 // of a CoWork session, whose folder is always new. So the bridge waits before a folder's first prompt (mcpReadyV2):
 // none pending, then the registry's delay; bounded, never an error, and nothing more is asked of a folder seen ready
 // until its servers change or it is loaded again.

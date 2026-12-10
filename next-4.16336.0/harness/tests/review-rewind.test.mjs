@@ -1,6 +1,7 @@
 // review/start and thread/revert on the DeepSeek core (codex-app-server review.js, rewind.js and their projection):
 // the review prompt per target, the review turn's Codex items, the rewind's cut and surface runs, and the notices
 // replayed on a real Harness Session (the model's history and the projected transcript both end at the cut).
+import { pathToFileURL } from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -10,8 +11,8 @@ import { ThreadProjector } from '../packages/codex-app-server/src/projection.js'
 import { approvalDecision, SessionGrants } from '../packages/codex-app-server/src/approval.js'
 
 const require = createRequire(import.meta.url)
-const { Session } = await import(require.resolve('@deepseek-ai/dsh-session'))
-const { createAssistantMessage, createDeveloperMessage, createSystemMessage, createToolResultMessage, createUserMessage } = await import(require.resolve('@deepseek-ai/dsh-llm'))
+const { Session } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-session')).href)
+const { createAssistantMessage, createDeveloperMessage, createSystemMessage, createToolResultMessage, createUserMessage } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')).href)
 
 const code = (fn) => { try { fn(); return null } catch (error) { return { code: error.code, message: error.message } } }
 

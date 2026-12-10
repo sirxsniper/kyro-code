@@ -1,5 +1,6 @@
 // Lane E fixes (analysis/bugcheck-20261115): custom provider metadata in the OpenCode overlay, held restart on idle ask,
 // DeepSeek duplicate ids.
+import { pathToFileURL } from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -8,7 +9,7 @@ import { LiveThread } from '../packages/opencode-bridge/src/index.js'
 import { ModelCatalog } from '../packages/codex-app-server/src/models.js'
 
 const root = path.resolve(import.meta.dirname, '..', '..')
-const { validateProvider } = await import(path.join(root, 'app/electron/prefs/model-settings.mjs'))
+const { validateProvider } = await import(pathToFileURL(path.join(root, 'app/electron/prefs/model-settings.mjs')).href)
 
 // ------------------------------------------------------------------ opencode-custom-provider-metadata-dropped
 

@@ -1,6 +1,6 @@
 /**
  * Codex app-server compatible JSON-RPC on stdio, served from inside a DeepSeek
- * Harness runtime. OpenClaude Desktop speaks the Codex v2 protocol it was built for;
+ * Harness runtime. Kyro speaks the Codex v2 protocol it was built for;
  * this plugin answers with Harness agents, sessions, streaming, tools and
  * approvals.
  *
@@ -144,7 +144,7 @@ const DSH_VERSION = '0.2.0-rc.2'
 // nor are review/start (review.js: a read-only review turn) and thread/revert (rewind.js: the turns after the cut leave
 // the model's view and the transcript; files stay as they are, so no rewindFiles).
 // reviewReadOnly 'noEdits': a review turn runs under the read-only preset with every escalation refused.
-// subAgentMessages: turn/start / turn/steer on a continuable sub-agent's id reach its inbox (OpenClaude Desktop's agent panel composer).
+// subAgentMessages: turn/start / turn/steer on a continuable sub-agent's id reach its inbox (Kyro's agent panel composer).
 // messageFeedback: codeDesktop/messageFeedback/list|put|delete (dsh-message-feedback, Good / Bad response on replies).
 // btwChildSessions: /btw opens a side session (thread/fork of a running or idle thread, thread/name/set, thread/archive),
 // so the app shows 2.42304.0's side-chat pane instead of the sideQuestion panel.
@@ -154,7 +154,7 @@ const CAPABILITIES = { btwChildSessions: true, threadImport: true, messageFeedba
 
 // How long after start account/read waits for the credentials and account services.
 const ACCOUNT_SERVICE_WAIT_MS = 5000
-// OpenClaude Desktop's ccd_turn tools (app/electron/agent-tools/turn-plan.mjs) and 2.42304.0's refusal of a sub-agent's call
+// Kyro's ccd_turn tools (app/electron/agent-tools/turn-plan.mjs) and 2.42304.0's refusal of a sub-agent's call
 // (index.chunk-B5tintml.js `ot`, verbatim).
 export const SUBAGENT_TURN_TOOLS = new Set(['mcp__code_desktop__update_plan', 'mcp__code_desktop__wrap_up'])
 export const SUBAGENT_TURN_TOOL_REFUSAL = "Not shown: you are a subagent, and the app shows only the main conversation's task list and wrap-up. Do not call update_plan or wrap_up again; carry on with your task and report your result as usual."
@@ -179,7 +179,7 @@ export function apply(ctx, config) {
   // leaves them out (they are never the user's sessions), and the profile turns their LLM titles off
   // (code-desktop-app/cordis.patch.yml: one paid title request per agent otherwise).
   const runnerRole = process.env.CODE_DESKTOP_WORKFLOW_RUNNER === '1'
-  // OpenClaude Desktop's own tools server (app-tools.js): one scoped client per thread's agent, or null.
+  // Kyro's own tools server (app-tools.js): one scoped client per thread's agent, or null.
   const appTools = appToolsServer(process.env)
   // Zero-MCP lightweight worker delegation tool (subagents.js): mounted on interactive cores only.
   if (!runnerRole) ctx.on('dispose', installSubagentWorker(ctx))
@@ -613,7 +613,7 @@ export function apply(ctx, config) {
       logger.warn(`sub-agent start ${info?.id}: ${errorChain(error)}`)
     }
   })
-  // Sub-agents (at any depth) of a live root thread get OpenClaude Desktop's tools too, named by the root thread: they act
+  // Sub-agents (at any depth) of a live root thread get Kyro's tools too, named by the root thread: they act
   // on the session the user sees (its preview and terminals), as Claude Code's sub-agents inherit the session's MCP
   // tools. They borrow the root's client (app-tools.js shareAppTools): a 16-agent workflow starts no server of its own.
   // Lightweight workers (`subagent_worker`) skip MCP/code_desktop inheritance completely (zero-MCP isolation); workflow
@@ -819,7 +819,7 @@ export function apply(ctx, config) {
     const jobs = ctx.get('jobs')
     if (!jobs || !holder?.projector?.jobs?.has(jobId)) return false
     try {
-      return jobs.kill(jobId, holder.id, 'Stopped from OpenClaude Desktop') === 'requested'
+      return jobs.kill(jobId, holder.id, 'Stopped from Kyro') === 'requested'
     } catch (error) {
       logger.warn(`background terminal stop ${jobId}: ${errorChain(error)}`)
       return false
@@ -929,7 +929,7 @@ export function apply(ctx, config) {
     // A tool the session turned off (tool-gate.js): the session's own agent never sees it, and a
     // sub-agent's call is refused here on its root thread's selection.
     const owner = thread ?? rootThreadFor(exec.agent, threads, headerOf)
-    if (owner && isToolDenied(exec.name, owner.tools?.current)) return Promise.resolve({ kind: 'deny', reason: 'This tool is turned off for this session in OpenClaude Desktop.' })
+    if (owner && isToolDenied(exec.name, owner.tools?.current)) return Promise.resolve({ kind: 'deny', reason: 'This tool is turned off for this session in Kyro.' })
     if (!thread && (exec.name === 'mcp__code_desktop__Workflow' || isWorkflowTool(exec.name))) return Promise.resolve({ kind: 'deny', reason: 'A sub-agent can’t start a dynamic workflow. Report back to the main agent instead.' })
     // The task list and the next-step box are the main conversation's (2.42304.0 index.chunk-CFJssAFf: a PreToolUse with
     // agent_id on mcp__ccd_turn__update_plan / wrap_up is denied with index.chunk-B5tintml `ot`).
@@ -946,7 +946,7 @@ export function apply(ctx, config) {
       return acceptsEdit({ permission: root.permission, toolName: exec.name, args: parseArguments(exec.arguments), cwd, root: root.cwd })
         .catch(() => false).then((accepted) => (accepted ? next() : ask()))
     }
-    // A model workflow (DeepSeek's own engine) asks once per run in every mode but Bypass: OpenClaude Desktop's "Run a dynamic
+    // A model workflow (DeepSeek's own engine) asks once per run in every mode but Bypass: Kyro's "Run a dynamic
     // workflow?" card, as its own engine and ZCode's do, never the Ask-mode command card with the raw JSON.
     if (isWorkflowTool(exec.name)) return next().then((decision) => {
       if (decision !== undefined && decision.kind !== 'allow' && decision.kind !== 'ask') return decision
@@ -1221,7 +1221,7 @@ export function apply(ctx, config) {
     thread.hydrate(events)
     await applyPermissions(thread, params)
     try { await ctx.sessions.flush(thread.agent.session) } catch {}
-    // The thread's first step (a turn/start right after this answer) sees OpenClaude Desktop's tools and instructions.
+    // The thread's first step (a turn/start right after this answer) sees Kyro's tools and instructions.
     await thread.appToolsReady
     return thread
   }
@@ -1288,7 +1288,7 @@ export function apply(ctx, config) {
       // Likewise a continuable sub-agent that was running when its process went away (no settled notice was logged).
       thread.projector.settleSubagents()
       // A reopened thread's first step (a Cron prompt, a Monitor event or a <task-notification> after the user left
-      // it) sees OpenClaude Desktop's tools and instructions, as a new thread's does.
+      // it) sees Kyro's tools and instructions, as a new thread's does.
       await thread.appToolsReady
       return thread
     })().finally(() => opening.delete(threadId))
@@ -1711,7 +1711,7 @@ export function apply(ctx, config) {
       return await send(runtime, parent, childId, content, { kind: 'user' }, new AbortController().signal)
     } catch (error) {
       if (error?.name === 'SubagentError' || /continuable|UNAUTHORIZED|one-shot/i.test(String(error?.message)))
-        throw new RpcError(-32600, 'This sub-agent can’t take messages: it ran once and finished. Ask DeepSeek to start a new one.', { codexErrorInfo: 'subAgentNotContinuable' })
+        throw new RpcError(-32600, 'This sub-agent can’t take messages: it ran once and finished. Ask Kyro to start a new one.', { codexErrorInfo: 'subAgentNotContinuable' })
       throw error
     }
   }
@@ -1874,7 +1874,7 @@ export function apply(ctx, config) {
   }
 
   /**
-   * Every Harness session except the ones OpenClaude Desktop removed, folded by usage.js.
+   * Every Harness session except the ones Kyro removed, folded by usage.js.
    * The home card, its stats and Settings › Usage may ask together: one fold serves all.
    */
   function readUsageSummaries() {
@@ -1917,13 +1917,13 @@ export function apply(ctx, config) {
   // ------------------------------------------------------------- dispatcher
 
   async function handle(method, params) {
-    if (closed) throw new RpcError(-32000, 'OpenClaude Desktop core is shutting down.')
+    if (closed) throw new RpcError(-32000, 'Kyro core is shutting down.')
     switch (method) {
       case 'initialize': {
         clientReady = true
         const home = process.env.DSH_HOME || `${os.homedir()}/.dsh`
         return {
-          userAgent: `code-desktop-deepseek-core/${VERSION} (dsh ${DSH_VERSION}; ${process.platform})`,
+          userAgent: `kyro-core/${VERSION} (dsh ${DSH_VERSION}; ${process.platform})`,
           codexHome: home,
           platformFamily: process.platform === 'win32' ? 'windows' : 'unix',
           platformOs: process.platform === 'darwin' ? 'macos' : process.platform,
@@ -2016,7 +2016,7 @@ export function apply(ctx, config) {
       case 'account/login/start':
       case 'account/login/cancel':
       case 'account/logout':
-        throw new RpcError(METHOD_NOT_FOUND, 'DeepSeek uses an API key. Configure it in DeepSeek Harness (dsh) settings.')
+        throw new RpcError(METHOD_NOT_FOUND, 'Kyro uses an API key. Configure it in Settings › Models › API connection.')
       case 'configRequirements/read':
         return { requirements: null }
       case 'config/read':
@@ -2126,7 +2126,7 @@ export function apply(ctx, config) {
       case 'thread/name/set': {
         const id = requireId(params.threadId)
         const nameValue = typeof params.name === 'string' ? params.name.trim() : ''
-        // A cleared name only drops OpenClaude Desktop's override: the Harness title (the agent's own or an earlier rename)
+        // A cleared name only drops Kyro's override: the Harness title (the agent's own or an earlier rename)
         // stays in the session log and shows again.
         const named = nameValue ? await renameSession(id, nameValue) : null
         store.update(id, { name: named })
@@ -2426,7 +2426,7 @@ export function apply(ctx, config) {
         return { workflowExecute: Boolean(ctx.get('workflowEngine')), tools: Boolean(tools), toolNames, permissionPresets: Boolean(ctx.get('permissionPresets')), sessionQuery: Boolean(ctx.get('sessionQuery')), tokenMeter: Boolean(ctx.get('tokenMeter')), commands: Boolean(ctx.get('commands')), sessionTitle: Boolean(ctx.get('sessionTitle')), credentials: Boolean(ctx.get('credentials')), deepseekAccount: Boolean(ctx.get('deepseekAccount')), liveThreads: threads.size }
       }
       default:
-        throw new RpcError(METHOD_NOT_FOUND, `${method} is not supported by the DeepSeek core yet.`)
+        throw new RpcError(METHOD_NOT_FOUND, `${method} is not supported by the Kyro core yet.`)
     }
   }
 
@@ -2445,7 +2445,7 @@ export function apply(ctx, config) {
     if (run.jobId) {
       const jobs = ctx.get('jobs')
       if (!jobs) throw new RpcError(-32000, 'Background jobs are not available in this Harness profile.')
-      return { status: jobs.kill(run.jobId, thread.id, 'Stopped from OpenClaude Desktop') === 'requested' ? 'stopping' : 'alreadyFinished' }
+      return { status: jobs.kill(run.jobId, thread.id, 'Stopped from Kyro') === 'requested' ? 'stopping' : 'alreadyFinished' }
     }
     if (item.status !== 'inProgress') return { status: 'alreadyFinished' }
     for (const pending of thread.pendingApprovals.values()) {
@@ -2467,7 +2467,7 @@ export function apply(ctx, config) {
     const run = item?.workflowRun
     if (!run) throw invalidParams('Unknown workflow run.')
     if (run.status === 'running') return { status: 'alreadyRunning' }
-    if (run.resumable !== true || !run.runId || !run.scriptPath) throw new RpcError(-32000, 'DeepSeek can’t resume this workflow run: its saved script is unknown.')
+    if (run.resumable !== true || !run.runId || !run.scriptPath) throw new RpcError(-32000, 'Kyro can’t resume this workflow run: its saved script is unknown.')
     const call = { scriptPath: run.scriptPath, resumeFromRunId: run.runId, ...(item.arguments && typeof item.arguments === 'object' && item.arguments.args !== undefined ? { args: item.arguments.args } : {}) }
     const text = `Resume the workflow run ${run.runId}: call the ${WORKFLOW_TOOL} tool with ${JSON.stringify(call)} (completed agents return their cached results), then report its result. Do nothing else first.`
     const message = await inputMessage([{ type: 'text', text, text_elements: [] }], thread)
@@ -2503,7 +2503,7 @@ export function apply(ctx, config) {
   /**
    * thread/name/set: the rename is appended to the session log as a user-owned session/title (what the official
    * app's session controller does), so the DeepSeek app, `dsh web` and the session index show it too. A session not
-   * loaded here is opened for the rename and closed again; one open in another app keeps OpenClaude Desktop's name only.
+   * loaded here is opened for the rename and closed again; one open in another app keeps Kyro's name only.
    * Returns the title Harness accepted (normalized, possibly shortened); an empty one is invalidParams.
    */
   async function renameSession(id, name) {
@@ -2523,7 +2523,7 @@ export function apply(ctx, config) {
     let thread
     try { thread = await openThread(id) } catch (error) {
       if (error?.data?.codexErrorInfo === 'sessionBusyElsewhere' || isThreadNotFound(error)) {
-        logger.warn(`rename of ${id} kept in OpenClaude Desktop only: ${errorChain(error)}`)
+        logger.warn(`rename of ${id} kept in Kyro only: ${errorChain(error)}`)
         return name
       }
       throw error
@@ -2626,7 +2626,7 @@ export function apply(ctx, config) {
     const live = [...threads.values()]
     threads.clear()
     children.clear()
-    quiescing = Promise.allSettled([workflowExecutions.dispose(), ...live.map((thread) => thread.close('OpenClaude Desktop core stopped.')), ...unloading.values()]).then(() => undefined)
+    quiescing = Promise.allSettled([workflowExecutions.dispose(), ...live.map((thread) => thread.close('Kyro core stopped.')), ...unloading.values()]).then(() => undefined)
     return quiescing
   }
 

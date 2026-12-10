@@ -3023,7 +3023,7 @@ export class Bridge {
     let file = null
     try { file = spec.startsWith('file:') ? fileURLToPath(spec) : path.isAbsolute(spec) ? spec : null } catch {}
     const parent = file ? path.dirname(file) : ''
-    // The bridge's own overlay folder: its session plugin, and paths an Kyro entry resolved to (that row is listed
+    // The bridge's own overlay folder: its session plugin, and paths a Kyro entry resolved to (that row is listed
     // from the bridge's settings instead).
     if (file && file.startsWith(`${this.config.configDir}${path.sep}`)) return { kind: 'bridge' }
     if (file && /\.(ts|js)$/.test(file) && /^plugins?$/.test(path.basename(parent))) {

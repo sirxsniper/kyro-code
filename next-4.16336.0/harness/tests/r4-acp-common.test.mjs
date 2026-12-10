@@ -19,6 +19,7 @@ import { codexPlanTool, sdkToolStatus } from '../../app/src/transcript-sdk-tools
 import { codeTranscriptEntries } from '../../app/src/code-transcript-entries.mjs'
 import { codeTurnTail } from '../../app/src/turn-plan-model.mjs'
 import { beginTurnStats, updateTurnUsage } from '../../app/src/transcript-runtime-stats.mjs'
+import { NODE_AGENT } from './portable.mjs'
 
 const mkTmp = (prefix = 'r4-acp-common-') => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -211,7 +212,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: wrappedAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -327,7 +328,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -431,7 +432,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   let responder = async () => ({ answers: { 'plan-review': { answers: ['Keep planning'] } } })
   const b = startBridge({
     adapter: customAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method, params, id) => (method === 'item/tool/requestUserInput' ? responder(params, id) : {}),
   })
   try {
@@ -618,7 +619,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   }
   const b = startBridge({
     adapter: customAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -785,7 +786,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   fs.mkdirSync(convDir, { recursive: true })
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -881,7 +882,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const held = []
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method, params, id) => {
       if (method.endsWith('/requestApproval')) return new Promise((resolve) => held.push({ id, params, resolve }))
       return {}
@@ -941,7 +942,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -1012,7 +1013,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -1109,7 +1110,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const heldPerms = []
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method, params, id) => {
       if (method.endsWith('/requestApproval')) return new Promise((resolve) => heldPerms.push({ id, params, resolve }))
       return {}
@@ -1183,7 +1184,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})

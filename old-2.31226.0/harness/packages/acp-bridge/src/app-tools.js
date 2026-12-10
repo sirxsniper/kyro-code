@@ -1,5 +1,5 @@
 /**
- * OpenClaude Desktop's own tools: the local MCP server "code_desktop" (app/electron/agent-tools-server.mjs) every core runs
+ * Kyro's own tools: the local MCP server "code_desktop" (app/electron/agent-tools-server.mjs) every core runs
  * for the app's sessions only. The app starts the bridge with
  *   CODE_DESKTOP_AGENT_TOOLS_SERVER  {"name":"code_desktop","command":…,"args":[…],"env":{…}}
  *   CODE_DESKTOP_AGENT_TOOLS_SOCKET / CODE_DESKTOP_AGENT_TOOLS_TOKEN  the app's channel and its secret
@@ -104,7 +104,7 @@ export function acpAppToolsServer(server, session, { runAsNodeInCommand = false,
 /**
  * An entry whose ELECTRON_RUN_AS_NODE rides in the command (/usr/bin/env ELECTRON_RUN_AS_NODE=1 <app> <script>), for an
  * agent that drops that variable from a server's env (adapter.mcpDropsRunAsNode: Gemini CLI's BLOCKED_EXECUTION_ENVS):
- * without it the app's own binary starts as a second OpenClaude Desktop, window and all. Windows has no /usr/bin/env:
+ * without it the app's own binary starts as a second Kyro, window and all. Windows has no /usr/bin/env:
  * the command is a .cmd launcher in `launcherDir` that sets the variable and runs the app (the agent's MCP client
  * spawns a .cmd through cmd.exe, cross-spawn style); without a launcherDir the entry is left as it is.
  * The app's path reaches the launcher in the server's env (LAUNCHER_PROGRAM_ENV), never as text in the file: cmd.exe

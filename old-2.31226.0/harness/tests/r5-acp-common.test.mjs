@@ -19,6 +19,7 @@ import { resolveModelWorkflowRun } from '../../app/src/model-workflow-model.mjs'
 import { approvalCardModel } from '../../app/src/approval-card-model.mjs'
 import { createApprovalDraftRuntime } from '../../app/src/approval-draft-model.mjs'
 import { skillRows } from '../../app/src/customize-model.mjs'
+import { NODE_AGENT } from './portable.mjs'
 
 const require = createRequire(import.meta.url)
 const { createLiveWork } = require('../../app/electron/quit-guard.cjs')
@@ -181,7 +182,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: { ...antigravity, spareHost: false },
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method) => (method === 'item/commandExecution/requestApproval' ? { decision: 'decline' } : {}),
   })
   try {
@@ -283,7 +284,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 
   const b = startBridge({
     adapter: customAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -358,7 +359,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   }
   const b = startBridge({
     adapter: customAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   let pid2 = null
   try {
@@ -458,7 +459,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 
   const b = startBridge({
     adapter: { ...antigravity, spareHost: false, delegateTurns: undefined },
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -528,7 +529,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: { ...antigravity, spareHost: false, delegateTurns: undefined },
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -623,7 +624,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 
   const b = startBridge({
     adapter: customAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -711,7 +712,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   }
   const b = startBridge({
     adapter: customAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -778,7 +779,7 @@ setInterval(() => {}, 10000)
     fs.writeFileSync(pidFile, '')
     const entry = writeScript(subDir, 'driver.mjs', scriptBody)
     const child = spawn(process.execPath, [entry], {
-      env: { ...process.env, HOME: subDir, PID_OUT: pidFile, CODE_DESKTOP_AGENT_BINARY: slowAgent, CODE_DESKTOP_BRIDGE_STATE: path.join(subDir, 'state'), ...extraEnv },
+      env: { ...process.env, HOME: subDir, PID_OUT: pidFile, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: slowAgent, CODE_DESKTOP_BRIDGE_STATE: path.join(subDir, 'state'), ...extraEnv },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let out = '', err = ''
@@ -882,7 +883,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 
   const b = startBridge({
     adapter: { ...antigravity, spareHost: true, deleteSession: () => true },
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -993,7 +994,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   }
   const b = startBridge({
     adapter: customAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1109,7 +1110,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
   const approvals = []
   const b = startBridge({
     adapter: { ...antigravity, spareHost: false },
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeAgy, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeAgy, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method, params) => {
       approvals.push({ method, params })
       if (approvals.length === 1) return { decision: 'acceptForSession' }
@@ -1138,7 +1139,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
 // ============================================================================
 // 18. XCONTRACT-03: saved in-app Gemini API key sets canSignOut: true (env key keeps canSignOut: false)
 // ============================================================================
-test('XCONTRACT-03: account/read reports canSignOut true for Saved in OpenClaude Desktop key and false for env GEMINI_API_KEY', async () => {
+test('XCONTRACT-03: account/read reports canSignOut true for Saved in Kyro key and false for env GEMINI_API_KEY', async () => {
   const tmp = mkTmp('xcontract-03-')
   const fakeBin = writeScript(tmp, 'fake-bin', 'process.exit(0)\n')
   try {
@@ -1148,13 +1149,13 @@ test('XCONTRACT-03: account/read reports canSignOut true for Saved in OpenClaude
       fs.writeFileSync(path.join(stateSaved, 'gemini-api-key.json'), JSON.stringify({ apiKey: 'AIza-test-key' }))
       const bSaved = startBridge({
         adapter,
-        env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateSaved },
+        env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateSaved },
       })
       try {
         await bSaved.call('initialize', {})
         const read = await bSaved.call('account/read', {})
         assert.equal(read.account?.type, 'apiKey', `${name} saved key type`)
-        assert.equal(read.codeDesktop?.detail, 'Saved in OpenClaude Desktop')
+        assert.equal(read.codeDesktop?.detail, 'Saved in Kyro')
         assert.equal(read.codeDesktop?.canSignOut, true, `${name} saved key must allow Sign out`)
       } finally {
         await bSaved.close()
@@ -1164,7 +1165,7 @@ test('XCONTRACT-03: account/read reports canSignOut true for Saved in OpenClaude
       fs.mkdirSync(stateEnv, { recursive: true })
       const bEnv = startBridge({
         adapter,
-        env: { PATH: process.env.PATH, HOME: tmp, GEMINI_API_KEY: 'AIza-env-key', CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateEnv },
+        env: { PATH: process.env.PATH, HOME: tmp, GEMINI_API_KEY: 'AIza-env-key', ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateEnv },
       })
       try {
         await bEnv.call('initialize', {})
@@ -1236,7 +1237,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
   const seenRequests = []
   const b = startBridge({
     adapter: { ...antigravity, spareHost: false },
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeAgy, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeAgy, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method, params, id) => {
       seenRequests.push({ method, params, id })
       const fakeReq = { id, method, params, bridgeApproval: { connectionId: 'c1', instanceId: `i-${id}` } }

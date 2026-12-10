@@ -65,7 +65,7 @@ const childOf = (id) => agentOf(id, { origin: 'subagent', parentSession: 'root',
 // system prompt must not change by one byte (KV cache).
 const NOTE_BEFORE = [
   'Subagent, workflow & context efficiency:',
-  '- Prefer scoped, lean subagents: use `subagent_worker` (zero MCP/UI schema overhead, no nested delegation) for focused coding, research, or test tasks that do not need OpenClaude Desktop preview or MCP tools, or fresh `subagent` (no parent history bloat) when preview/terminal MCP tools are needed; reserve `subagent_fork` for cases where reusing the parent conversation prefix actually saves work.',
+  '- Prefer scoped, lean subagents: use `subagent_worker` (zero MCP/UI schema overhead, no nested delegation) for focused coding, research, or test tasks that do not need Kyro preview or MCP tools, or fresh `subagent` (no parent history bloat) when preview/terminal MCP tools are needed; reserve `subagent_fork` for cases where reusing the parent conversation prefix actually saves work.',
   '- Extract shared context once: before launching parallel subagents or `Workflow` agents that rely on the same reference diff or spec, write a scoped patch or summary file once in the parent (`git diff -- <paths>`) and pass its path and target line anchors instead of having every worker run full-repo `git diff`.',
   '- Scope large outputs without losing detail: pass explicit paths to `git diff -- <paths>` to exclude unrelated worktree noise; locate relevant sections in large files or spilled outputs with `grep -n` / `rg -n` and read targeted line ranges instead of paging blindly; batch multi-file discovery and issue independent reads/edits in parallel.',
   '- Subagent & workflow-agent exception: background subagents and workflow agents skip main-conversation UI tools (`update_plan`, `wrap_up`, `mark_chapter`, `spawn_task`) and return concise structured findings directly to the parent.',
@@ -75,7 +75,8 @@ test('P2-31 the efficiency note with every delegation tool available is byte-ide
   assert.equal(HARNESS_EFFICIENCY_NOTE, NOTE_BEFORE)
   assert.equal(harnessEfficiencyNote(), NOTE_BEFORE)
   assert.equal(harnessEfficiencyNote({ worker: true, subagent: true, fork: true, workflow: true }), NOTE_BEFORE)
-  assert.equal(createHash('sha256').update(HARNESS_EFFICIENCY_NOTE).digest('hex'), '4383a8a266542904d3a37ea9629bca24dfb12a4ffb4cd873db4688c9ac36ec9a')
+  // Pinned bytes of the Kyro-branded note (the product name in it changed from the upstream build's).
+  assert.equal(createHash('sha256').update(HARNESS_EFFICIENCY_NOTE).digest('hex'), '106c529415ef46fa0b06a89c944655a2dc834d0936d13ba08ea9deade75167c2')
 })
 
 test('P2-31 a tool the session does not have is not recommended', () => {
@@ -102,9 +103,9 @@ test('P2-31 efficiencyVisibility reads the assembly: listed tools, the deferred 
   assert.deepEqual(efficiencyVisibility(all, { maxDepth: 1 }), { worker: true, subagent: true, fork: true, workflow: true })
   assert.deepEqual(efficiencyVisibility(all, { maxDepth: 0 }), { worker: false, subagent: false, fork: false, workflow: true })
   assert.deepEqual(efficiencyVisibility([{ name: 'bash' }, { name: 'subagent' }]), { worker: false, subagent: true, fork: false, workflow: false })
-  // OpenClaude Desktop's engine: its Workflow tool, loaded or still offered by load_tools
+  // Kyro's engine: its Workflow tool, loaded or still offered by load_tools
   assert.equal(efficiencyVisibility([{ name: 'mcp__code_desktop__Workflow' }]).workflow, true)
-  const loader = (groups) => ({ name: 'mcp__code_desktop__load_tools', description: `Load more of OpenClaude Desktop's tools into this session. To keep each request small, these groups are loaded only when you ask for them:\n${groups.map((group) => `- ${group}: tools`).join('\n')}\nCall this with the groups you need.` })
+  const loader = (groups) => ({ name: 'mcp__code_desktop__load_tools', description: `Load more of Kyro's tools into this session. To keep each request small, these groups are loaded only when you ask for them:\n${groups.map((group) => `- ${group}: tools`).join('\n')}\nCall this with the groups you need.` })
   assert.equal(efficiencyVisibility([loader(['monitor', 'workflow', 'schedule'])]).workflow, true)
   assert.equal(efficiencyVisibility([loader(['monitor', 'schedule'])]).workflow, false)
   assert.deepEqual(efficiencyVisibility(undefined), { worker: false, subagent: false, fork: false, workflow: false })

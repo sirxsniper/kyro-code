@@ -1447,7 +1447,7 @@ export function planToolKind(name, mcpServers = []) {
   return null
 }
 
-/** Apply an Kyro `code_desktop_update_plan` call over the running plan list. */
+/** Apply a Kyro `code_desktop_update_plan` call over the running plan list. */
 function applyPlanUpdate(current, input) {
   if (!input || typeof input !== 'object') return current
   if (Array.isArray(input.items)) {

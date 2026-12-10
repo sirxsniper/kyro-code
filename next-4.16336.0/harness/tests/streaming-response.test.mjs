@@ -5,14 +5,18 @@ import { AssistantUsageFold } from '../packages/codex-app-server/src/assistant-r
 import { LiveStreamMapper, ThreadProjector, projectHistory } from '../packages/codex-app-server/src/projection.js'
 import { foldSessionBilling, foldSessionStats, foldSessionUsage } from '../packages/codex-app-server/src/usage.js'
 
-const fixture = JSON.parse(fs.readFileSync(new URL('../../vendor/deepseek-harness/packages/sdk/client/tests/fixtures/streaming-response.json', import.meta.url), 'utf8'))
+// The recorded stream lives in the DeepSeek Harness source checkout (../vendor/deepseek-harness), which this
+// repository does not include: without it the tests are skipped instead of failing the whole file at import.
+const fixtureUrl = new URL('../../vendor/deepseek-harness/packages/sdk/client/tests/fixtures/streaming-response.json', import.meta.url)
+const fixtureMissing = !fs.existsSync(fixtureUrl) && 'needs the DeepSeek Harness source checkout at ../vendor/deepseek-harness'
+const fixture = fixtureMissing ? null : JSON.parse(fs.readFileSync(fixtureUrl, 'utf8'))
 const response = () => structuredClone(fixture)
 const shift = (events, offset) => events.map(event => ({ ...event, seq: event.seq + offset,
   data: event.type === 'assistant/stream-merge' ? { ...event.data, startSeq: event.data.startSeq + offset,
     attemptSeq: event.data.attemptSeq + offset, messageSeqs: event.data.messageSeqs.map(seq => seq + offset) } : event.data,
 }))
 
-for (const interrupted of [false, true]) test(`streamed response preserves block indexes, feedback identity and live text after ${interrupted ? 'failure' : 'success'}`, () => {
+for (const interrupted of [false, true]) test(`streamed response preserves block indexes, feedback identity and live text after ${interrupted ? 'failure' : 'success'}`, { skip: fixtureMissing }, () => {
   const events = response()
   // Tool blocks can separate visible text blocks; segments must not renumber them.
   for (const event of events) for (const entry of event.data.stream ?? []) {
@@ -47,7 +51,7 @@ for (const interrupted of [false, true]) test(`streamed response preserves block
   assert.equal(replay.turns[0].status, interrupted ? 'failed' : 'completed')
 })
 
-test('an unrelated or unmerged committed attempt still clears transient text', () => {
+test('an unrelated or unmerged committed attempt still clears transient text', { skip: fixtureMissing }, () => {
   for (const merged of [false, true]) {
     const projector = projectHistory(response().slice(0, merged ? 7 : 6), { threadId: 'attempt' })
     const mapper = new LiveStreamMapper({ threadId: 'attempt', projector })
@@ -58,7 +62,7 @@ test('an unrelated or unmerged committed attempt still clears transient text', (
   }
 })
 
-test('abandoned settlement retains a saved checkpoint and clears unsaved text', () => {
+test('abandoned settlement retains a saved checkpoint and clears unsaved text', { skip: fixtureMissing }, () => {
   const projector = projectHistory(response().slice(0, 4), { threadId: 'prefix' })
   const mapper = new LiveStreamMapper({ threadId: 'prefix', projector })
   mapper.frame({ type: 'start', attemptId: 'live', turn: 1, step: 1 })
@@ -67,7 +71,7 @@ test('abandoned settlement retains a saved checkpoint and clears unsaved text', 
   assert.deepEqual(notes.map(note => note.params.item.text), ['before ', ''])
 })
 
-test('segmented response statistics and billing equal a single buffered response', () => {
+test('segmented response statistics and billing equal a single buffered response', { skip: fixtureMissing }, () => {
   const streamed = response()
   const attempt = streamed[5]
   const buffered = [streamed[0], {
@@ -85,7 +89,7 @@ test('segmented response statistics and billing equal a single buffered response
   assert.deepEqual(usage, [{ inputTokens: 10, outputTokens: 4 }])
 })
 
-test('repeated requests in one step are billed separately and inherited usage is excluded', () => {
+test('repeated requests in one step are billed separately and inherited usage is excluded', { skip: fixtureMissing }, () => {
   const first = response().slice(0, 7)
   const second = shift(response().slice(2, 7), 5)
   const both = [...first, ...second]
@@ -98,7 +102,7 @@ test('repeated requests in one step are billed separately and inherited usage is
   assert.deepEqual(foldSessionBilling(own), foldSessionBilling(first))
 })
 
-test('usage-only failed streams are billed without creating an assistant message', () => {
+test('usage-only failed streams are billed without creating an assistant message', { skip: fixtureMissing }, () => {
   const events = response().filter(event => event.type !== 'assistant/message')
   events[3].data.stream = [{ type: 'chunk', time: events[3].time, chunk: { type: 'usage', usage: { inputTokens: 8, outputTokens: 0 } } }]
   events[4].data.messageSeqs = []
@@ -108,7 +112,7 @@ test('usage-only failed streams are billed without creating an assistant message
   assert.equal(Object.values(foldSessionUsage(events).days)[0], 8)
 })
 
-test('a failed merged response clears only unclosed live text and reasoning', () => {
+test('a failed merged response clears only unclosed live text and reasoning', { skip: fixtureMissing }, () => {
   const events = JSON.parse(fs.readFileSync(new URL('../../vendor/deepseek-harness/packages/sdk/client/tests/fixtures/streaming-text-recovery.json', import.meta.url), 'utf8'))
   const projector = new ThreadProjector({ threadId: 'text-recovery' })
   const mapper = new LiveStreamMapper({ threadId: 'text-recovery', projector })

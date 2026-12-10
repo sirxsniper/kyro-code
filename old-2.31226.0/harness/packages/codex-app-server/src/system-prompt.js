@@ -1,5 +1,5 @@
 /**
- * OpenClaude Desktop custom system prompt (Settings → Instructions → Global instructions).
+ * Kyro custom system prompt (Settings → Instructions → Global instructions).
  *
  * When the user's global instructions are set, they ARE the system prompt:
  * the app sends them as params.codeDesktop.customization.systemPrompt
@@ -46,7 +46,7 @@ export const EFFICIENCY_GUIDANCE_SECTION = 'code-desktop:efficiency-guidance'
  */
 export const HARNESS_EFFICIENCY_NOTE = [
   'Subagent, workflow & context efficiency:',
-  '- Prefer scoped, lean subagents: use `subagent_worker` (zero MCP/UI schema overhead, no nested delegation) for focused coding, research, or test tasks that do not need OpenClaude Desktop preview or MCP tools, or fresh `subagent` (no parent history bloat) when preview/terminal MCP tools are needed; reserve `subagent_fork` for cases where reusing the parent conversation prefix actually saves work.',
+  '- Prefer scoped, lean subagents: use `subagent_worker` (zero MCP/UI schema overhead, no nested delegation) for focused coding, research, or test tasks that do not need Kyro preview or MCP tools, or fresh `subagent` (no parent history bloat) when preview/terminal MCP tools are needed; reserve `subagent_fork` for cases where reusing the parent conversation prefix actually saves work.',
   '- Extract shared context once: before launching parallel subagents or `Workflow` agents that rely on the same reference diff or spec, write a scoped patch or summary file once in the parent (`git diff -- <paths>`) and pass its path and target line anchors instead of having every worker run full-repo `git diff`.',
   '- Scope large outputs without losing detail: pass explicit paths to `git diff -- <paths>` to exclude unrelated worktree noise; locate relevant sections in large files or spilled outputs with `grep -n` / `rg -n` and read targeted line ranges instead of paging blindly; batch multi-file discovery and issue independent reads/edits in parallel.',
   '- Subagent & workflow-agent exception: background subagents and workflow agents skip main-conversation UI tools (`update_plan`, `wrap_up`, `mark_chapter`, `spawn_task`) and return concise structured findings directly to the parent.',

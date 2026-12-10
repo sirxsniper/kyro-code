@@ -45,9 +45,9 @@ test('SHELL_TOOLS covers the Windows pwsh tool', () => {
 })
 
 test('subprocess-env: user commands lose ELECTRON_RUN_AS_NODE, this Electron and explicit specs keep it', () => {
-  const deps = { execPath: 'C:\\App\\OpenClaude.exe', platform: 'win32' }
+  const deps = { execPath: 'C:\\App\\Kyro.exe', platform: 'win32' }
   assert.equal(dropsRunAsNode({ argv: ['pwsh.exe', '-Command', 'electron .'] }, deps), true)
-  assert.equal(dropsRunAsNode({ argv: ['c:/app/openclaude.exe', 'runner.js'] }, deps), false)
+  assert.equal(dropsRunAsNode({ argv: ['c:/app/kyro.exe', 'runner.js'] }, deps), false)
   assert.equal(dropsRunAsNode({ argv: ['node'], env: { electron_run_as_node: '1' } }, deps), false)
   const spec = { argv: ['pwsh.exe'], env: { A: '1' } }
   const out = userCommandSpec(spec, deps)
@@ -67,7 +67,7 @@ test('subprocess-env: user commands lose ELECTRON_RUN_AS_NODE, this Electron and
   const service = new Service()
   const undo = wrapSubprocessService(service, deps)
   assert.equal(service.spawn({ argv: ['git', 'status'] }), 1)
-  assert.equal(service.spawnTerminal({ argv: ['C:\\App\\OpenClaude.exe'] }), 2)
+  assert.equal(service.spawnTerminal({ argv: ['C:\\App\\Kyro.exe'] }), 2)
   assert.equal(Object.hasOwn(seen[0][1].env, 'ELECTRON_RUN_AS_NODE'), true)
   assert.equal(seen[1][1].env, undefined)
   undo()
@@ -111,12 +111,12 @@ test('cwdKey: Windows folders compare case- and separator-insensitively; other p
 })
 
 test('app-tools: Windows carries ELECTRON_RUN_AS_NODE in a .cmd launcher; macOS in /usr/bin/env', () => {
-  const entry = { command: 'C:\\App\\OpenClaude.exe', args: ['C:\\App\\tools.js'], env: { ELECTRON_RUN_AS_NODE: '1', TOKEN: 't' } }
+  const entry = { command: 'C:\\App\\Kyro.exe', args: ['C:\\App\\tools.js'], env: { ELECTRON_RUN_AS_NODE: '1', TOKEN: 't' } }
   const writes = []
   const write = (dir, value) => { writes.push([dir, value]); return `${dir}\\code-desktop-run-as-node.cmd` }
   const win = withRunAsNodeInCommand(entry, 'win32', { launcherDir: 'C:\\state', write })
   // R10: the app's path rides in the server's env, not in the batch file (cmd.exe decodes that in the console code page).
-  assert.deepEqual(win, { command: 'C:\\state\\code-desktop-run-as-node.cmd', args: ['C:\\App\\tools.js'], env: { TOKEN: 't', CODE_DESKTOP_RUN_AS_NODE_PROGRAM: 'C:\\App\\OpenClaude.exe' } })
+  assert.deepEqual(win, { command: 'C:\\state\\code-desktop-run-as-node.cmd', args: ['C:\\App\\tools.js'], env: { TOKEN: 't', CODE_DESKTOP_RUN_AS_NODE_PROGRAM: 'C:\\App\\Kyro.exe' } })
   assert.deepEqual(writes, [['C:\\state', '1']])
   assert.equal(withRunAsNodeInCommand(entry, 'win32'), entry, 'no launcher folder: unchanged')
   assert.equal(withRunAsNodeInCommand(entry, 'win32', { launcherDir: 'C:\\state', write: () => { throw new Error('EACCES') } }), entry)
@@ -132,7 +132,7 @@ test('R10: the Windows launcher is pure ASCII wherever the app lives (a Chinese 
   const { join } = await import('node:path')
   const dir = await mkdtemp(join(tmpdir(), 'cd-launcher-张三-'))
   try {
-    for (const command of ['C:\\Users\\张三\\Downloads\\OpenClaude Desktop\\OpenClaude Desktop.exe', 'D:\\100%\\Ünïcødé\\A.exe']) {
+    for (const command of ['C:\\Users\\张三\\Downloads\\Kyro\\Kyro.exe', 'D:\\100%\\Ünïcødé\\A.exe']) {
       const entry = withRunAsNodeInCommand({ command, args: ['C:\\Users\\张三\\tools.js'], env: { ELECTRON_RUN_AS_NODE: '1' } }, 'win32', { launcherDir: dir })
       assert.equal(entry.env.CODE_DESKTOP_RUN_AS_NODE_PROGRAM, command)
       assert.equal('ELECTRON_RUN_AS_NODE' in entry.env, false)

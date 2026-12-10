@@ -1576,13 +1576,13 @@ export function antigravityProxyEnv(env = {}) {
 }
 
 /**
- * Appended system guidance for OpenClaude Desktop sessions (`adapter.appToolsInstructions`).
+ * Appended system guidance for Kyro sessions (`adapter.appToolsInstructions`).
  * Gemini models tend to put all narration inside collapsed thinking blocks and run long silent
  * chains of tool calls; explicitly instructing brief visible updates alongside tool calls keeps
- * the user informed in OpenClaude Desktop's transcript while keeping replies concise.
+ * the user informed in Kyro's transcript while keeping replies concise.
  */
 export const ANTIGRAVITY_PROGRESS_NOTE = [
-  'Working visibly in OpenClaude Desktop:',
+  'Working visibly in Kyro:',
   '- Your internal thinking/reasoning blocks are collapsed from the user while you work, so do not run long multi-step tasks in complete silence.',
   '- Skip mid-turn commentary on quick lookups or short tasks (1–3 tool calls) and go straight to the final answer.',
   '- On multi-step tasks, write one brief sentence in the user’s language right before your next tool call at real milestones — such as kicking off a non-trivial investigation, after finding the root cause before editing, before running tests/verification, or when hitting a blocker or pivoting (and avoid going more than ~6–8 tool rounds without a quick status line).',
@@ -1590,7 +1590,7 @@ export const ANTIGRAVITY_PROGRESS_NOTE = [
   '- Subagent & workflow-agent exception: when `<subagent_reminder>` is present or a `finish` workflow-result tool is in your tool list, you are a background worker — skip mid-turn commentary and never call main-conversation UI tools (`mcp_code_desktop_update_plan`, `mcp_code_desktop_wrap_up`, `mcp_code_desktop_mark_chapter`, `mcp_code_desktop_spawn_task`); return your output via `send_message` (subagents) or `finish` (workflow agents).',
   '',
   'Subagent, workflow & context efficiency:',
-  '- Prefer scoped workers over `"self"`: for `invoke_subagent` or `run_workflow` `agent(...)` fan-outs that do not need OpenClaude Desktop preview/UI MCP tools, use `type_name="research"` for pure read-only file inspection (no shell/network), or call `define_subagent` once (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`) for command/edit/test workers and pass that worker type (`TypeName` / `type_name`) instead of `"self"` (keep `Model` / `model` on default `"inherit"` unless the user explicitly asks for another model).',
+  '- Prefer scoped workers over `"self"`: for `invoke_subagent` or `run_workflow` `agent(...)` fan-outs that do not need Kyro preview/UI MCP tools, use `type_name="research"` for pure read-only file inspection (no shell/network), or call `define_subagent` once (`EnableWriteTools: true`, `EnableMCPTools: false`, `EnableSubagentTools: false`) for command/edit/test workers and pass that worker type (`TypeName` / `type_name`) instead of `"self"` (keep `Model` / `model` on default `"inherit"` unless the user explicitly asks for another model).',
   '- Extract shared context once: before launching parallel subagents or workflow agents that rely on the same reference diff or spec, write a scoped patch or summary file once in the parent (`git diff -- <paths>`) and pass its path + target line anchors instead of having every worker run full-repo `git diff`.',
   '- Scope large outputs without losing detail: pass explicit paths to `git diff -- <paths>` to exclude unrelated worktree noise; when an output is truncated to `.system_generated/steps/*/output.txt`, locate relevant sections with `rg`/`grep -n` and read every needed hunk via `read_file` (`StartLine`/`EndLine`) rather than paging blindly through unrelated output. Batch multi-file line discovery into one script and issue `read_file`/`edit_file` calls in parallel.',
 ].join('\n')
@@ -1602,7 +1602,7 @@ export function antigravitySessionMeta(config) {
 }
 
 /**
- * Parse `agy -p /usage` TSV output into OpenClaude Desktop's rateLimits snapshot:
+ * Parse `agy -p /usage` TSV output into Kyro's rateLimits snapshot:
  *   Gemini Models\tWeekly Limit Remaining\t98%\t2026-12-08T13:01:14Z
  *   Gemini Models\tFive Hour Limit Remaining\t91%\t2026-12-01T18:01:14Z
  *   Claude and GPT models\tWeekly Limit Remaining\t100%\t1970-01-01T00:00:00Z
@@ -3133,7 +3133,7 @@ export default {
   account(ctx) {
     const env = ctx.env ?? {}
     if (savedAntigravityKey(ctx)) {
-      return { kind: 'apiKey', label: 'Gemini API key', detail: 'Saved in OpenClaude Desktop', method: 'gemini-api-key', perToken: true }
+      return { kind: 'apiKey', label: 'Gemini API key', detail: 'Saved in Kyro', method: 'gemini-api-key', perToken: true }
     }
     if (env.GEMINI_API_KEY) {
       return { kind: 'apiKey', label: 'Gemini API key', detail: 'From GEMINI_API_KEY', method: 'gemini-api-key', perToken: true }
@@ -3167,7 +3167,7 @@ export default {
     if ([400, 401, 403].includes(response.status)) throw new Error('The Gemini API rejected this key.')
     if (!response.ok) throw new Error(`The Gemini API didn’t answer (HTTP ${response.status}).`)
     const file = savedKeyFile(ctx)
-    if (!file) throw new Error('OpenClaude Desktop has nowhere to keep the key.')
+    if (!file) throw new Error('Kyro has nowhere to keep the key.')
     fs.mkdirSync(path.dirname(file), { recursive: true })
     const temp = `${file}.${process.pid}.tmp`
     fs.writeFileSync(temp, JSON.stringify({ apiKey }) + '\n', { mode: 0o600 })

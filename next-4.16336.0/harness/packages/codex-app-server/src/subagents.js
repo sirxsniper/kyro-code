@@ -101,7 +101,7 @@ export const SUBAGENT_DENIED_APP_TOOL_NAMES = new Set([
 ])
 
 /**
- * Whether a `mcp__<serverName>__<tool>` public name from OpenClaude Desktop's app-tools server
+ * Whether a `mcp__<serverName>__<tool>` public name from Kyro's app-tools server
  * is eligible to be snapshotted onto a sub-agent's scope.
  */
 export function isSubagentAllowedAppTool(publicName, serverName = 'code_desktop') {
@@ -220,7 +220,7 @@ export function installSubagentWorker(ctx, { provider = 'spawn', toolName = SUBA
       const continuable = typeof subagentProvider?.prepareContinuable === 'function'
       const disposeTool = tools.register(defineTool({
         name: toolName,
-        description: 'Delegate a self-contained coding, research, or test task to a lightweight zero-MCP worker subagent (fresh context, no MCP/preview/UI tool schemas, no nested subagents). Prefer this over `subagent` or `subagent_fork` whenever the task does not need OpenClaude Desktop preview/UI tools or the parent conversation transcript.'
+        description: 'Delegate a self-contained coding, research, or test task to a lightweight zero-MCP worker subagent (fresh context, no MCP/preview/UI tool schemas, no nested subagents). Prefer this over `subagent` or `subagent_fork` whenever the task does not need Kyro preview/UI tools or the parent conversation transcript.'
           + (continuable
             ? ' It runs in the background by default and returns a subagent id you can continue with `send_message`; you are notified when the run settles.'
             : ' This call waits for the result by default.'),

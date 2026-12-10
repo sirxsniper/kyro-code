@@ -3,14 +3,15 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, readFile, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import CodeDesktopFileSystem from '../packages/codex-app-server/src/sandbox-fs.js'
 import CodeDesktopSandbox from '../packages/codex-app-server/src/sandbox-shell.js'
 import CodeDesktopApproval from '../packages/codex-app-server/src/sandbox-approval.js'
 
-test('OpenClaude Desktop fs enforces read-only and re-resolves symlinks before a workspace write', async () => {
+test('Kyro fs enforces read-only and re-resolves symlinks before a workspace write', async () => {
   // Outside platform temp: workspace-write intentionally allows temporary roots.
-  const root = await mkdtemp(new URL('../../work/.cd-sandbox-', import.meta.url).pathname)
+  const root = await mkdtemp(fileURLToPath(new URL('../../work/.cd-sandbox-', import.meta.url)))
   try {
     const workspace = join(root, 'workspace'), outside = join(root, 'outside')
     await mkdir(workspace); await mkdir(outside)
@@ -30,8 +31,10 @@ test('OpenClaude Desktop fs enforces read-only and re-resolves symlinks before a
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
-test('OpenClaude Desktop shell wraps the real command with a denying Seatbelt profile and fails closed', async () => {
+test('Kyro shell wraps the real command with a denying Seatbelt profile and fails closed', async () => {
   const sandbox = Object.create(CodeDesktopSandbox.prototype)
+  // The macOS runner path, on any host: Windows short-circuits to unconfined (sandbox-shell.js).
+  sandbox.internals = { platform: 'darwin' }
   sandbox.selectRunner = () => ({ runner: 'seatbelt', enforcement: 'full' })
   sandbox.seatbeltExec = () => '/usr/bin/sandbox-exec'
   const policy = { mode: 'read-only', workspaceRoot: tmpdir() }
@@ -54,7 +57,7 @@ const approval = (outcome, policy = 'ask') => {
   return { service, events, req: { agent: { session }, callId: 'call', toolName: 'write', reason: 'escalate sandbox to danger-full-access: test' } }
 }
 
-test('OpenClaude Desktop approvals reject never, absent, throwing and invalid answerers even with Purge escalation', async () => {
+test('Kyro approvals reject never, absent, throwing and invalid answerers even with Purge escalation', async () => {
   for (const [outcome, policy, expected] of [['allowed-once', 'never', 'rejected'], ['unavailable', 'ask', 'unavailable'], ['invalid', 'ask', 'unavailable'], [() => { throw new Error('no UI') }, 'ask', 'unavailable'], ['rejected', 'ask', 'rejected']]) {
     const { service, events, req } = approval(outcome, policy)
     await assert.rejects(service.request(req), new RegExp(expected))
@@ -66,7 +69,7 @@ test('OpenClaude Desktop approvals reject never, absent, throwing and invalid an
   assert.equal(await service.request(req), 'allowed-once')
 })
 
-test('OpenClaude Desktop approvals retain ordinary denial and cancellation outcomes', async () => {
+test('Kyro approvals retain ordinary denial and cancellation outcomes', async () => {
   const { service, req } = approval('rejected')
   assert.equal(await service.request({ ...req, reason: 'Ask mode: confirm write' }), 'rejected')
   const controller = new AbortController()

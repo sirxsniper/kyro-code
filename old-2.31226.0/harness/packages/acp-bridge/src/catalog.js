@@ -44,7 +44,7 @@ export function stripJsonComments(text) {
  * - comments and trailing commas stay (patchJsonc rewrites only the values that changed), or the write is refused;
  * - the file keeps its permissions (a 0600 settings.json with keys in it stays 0600) and a symlink keeps pointing at it;
  * - `<file>.code-desktop.bak` holds the version before this write.
- * `replace`: a file OpenClaude Desktop owns and rebuilds whole (a launch overlay, its own state): written as given.
+ * `replace`: a file Kyro owns and rebuilds whole (a launch overlay, its own state): written as given.
  */
 export function writeJsonFile(file, value, { replace = false } = {}) {
   let target = file
@@ -62,10 +62,10 @@ export function writeJsonFile(file, value, { replace = false } = {}) {
     if (!plain) {
       let current
       try { current = JSON.parse(stripJsonComments(text)) } catch {
-        throw new Error(`${file} isn’t valid JSON, so OpenClaude Desktop left it unchanged. Fix or remove it, then try again.`)
+        throw new Error(`${file} isn’t valid JSON, so Kyro left it unchanged. Fix or remove it, then try again.`)
       }
       next = patchJsonc(text, current, value)
-      if (next === null) throw new Error(`OpenClaude Desktop can’t make this change to ${file} without losing its comments, so it left the file unchanged. Edit the file itself instead.`)
+      if (next === null) throw new Error(`Kyro can’t make this change to ${file} without losing its comments, so it left the file unchanged. Edit the file itself instead.`)
     }
   }
   if (text !== null) { try { fs.copyFileSync(target, `${target}.code-desktop.bak`) } catch {} }
@@ -464,7 +464,7 @@ export function projectDirs(cwd, home = os.homedir()) {
 }
 
 // ------------------------------------------------------------------ core settings
-// An agent's own settings.json keys OpenClaude Desktop can show and change (codeDesktop/coreSettings/read|write): each
+// An agent's own settings.json keys Kyro can show and change (codeDesktop/coreSettings/read|write): each
 // definition {key (dotted path), type boolean | number | integer | select | string, default, min?, max?, options?}.
 export function settingAt(object, key) {
   return String(key).split('.').reduce((value, part) => (value && typeof value === 'object' && !Array.isArray(value) ? value[part] : undefined), object)

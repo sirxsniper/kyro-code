@@ -1,5 +1,5 @@
 /**
- * OpenClaude Desktop custom system prompt (Settings → Instructions → Global instructions).
+ * Kyro custom system prompt (Settings → Instructions → Global instructions).
  *
  * When the user's global instructions are set, they ARE the rendered system
  * prompt: the app sends them as params.codeDesktop.customization.systemPrompt
@@ -53,7 +53,7 @@ export const EFFICIENCY_GUIDANCE_SECTION = 'code-desktop:efficiency-guidance'
  * session can actually use (no dynamic paths/timestamps: the same visibility always gives the same bytes, so the
  * KV-cache prefix is stable across turns). A tool the session does not have is not recommended:
  *   worker / subagent / fork  `subagent_worker`, `subagent`, `subagent_fork`
- *   workflow                  a dynamic workflow tool (the built-in `Workflow`, or OpenClaude Desktop's)
+ *   workflow                  a dynamic workflow tool (the built-in `Workflow`, or Kyro's)
  * With every one available the text is HARNESS_EFFICIENCY_NOTE, byte for byte.
  * @param {{ worker?: boolean, subagent?: boolean, fork?: boolean, workflow?: boolean }} [visible]
  */
@@ -62,7 +62,7 @@ export function harnessEfficiencyNote({ worker = true, subagent = true, fork = t
   const lines = ['Subagent, workflow & context efficiency:']
   if (delegates) {
     const uses = [
-      ...(worker ? ['`subagent_worker` (zero MCP/UI schema overhead, no nested delegation) for focused coding, research, or test tasks that do not need OpenClaude Desktop preview or MCP tools'] : []),
+      ...(worker ? ['`subagent_worker` (zero MCP/UI schema overhead, no nested delegation) for focused coding, research, or test tasks that do not need Kyro preview or MCP tools'] : []),
       ...(subagent ? [`fresh \`subagent\` (no parent history bloat)${worker ? ' when preview/terminal MCP tools are needed' : ''}`] : []),
     ]
     const reserve = fork ? 'reserve `subagent_fork` for cases where reusing the parent conversation prefix actually saves work' : ''
@@ -92,7 +92,7 @@ const APP_LOAD_TOOL = /^mcp__[A-Za-z0-9_-]+__load_tools$/
 const BUILT_IN_WORKFLOW_TOOLS = new Set(['Workflow', 'RunWorkflow', 'workflow'])
 
 /**
- * Which delegation tools an assembly offers. A workflow tool counts when it is listed, or when OpenClaude Desktop's
+ * Which delegation tools an assembly offers. A workflow tool counts when it is listed, or when Kyro's
  * `load_tools` still offers its `workflow` group (the tool arrives once the model loads it). `maxDepth` 0
  * (Settings › Sub-agents) means every delegation call is refused, listed or not.
  * @param {readonly { name?: string, description?: string }[] | undefined} tools

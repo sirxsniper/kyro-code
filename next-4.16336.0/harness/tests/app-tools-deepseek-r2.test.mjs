@@ -1,4 +1,4 @@
-// OpenClaude Desktop's own tools (code_desktop, app/electron/agent-tools-server.mjs) on the DeepSeek core, round 2: the real
+// Kyro's own tools (code_desktop, app/electron/agent-tools-server.mjs) on the DeepSeek core, round 2: the real
 // core (bin/codex-app-server.mjs) in a temp home, a fake app channel and a scripted loopback model.
 //   - a turn/start sent right after thread/start, or right after thread/unsubscribe (a Cron prompt or a workflow
 //     <task-notification> reaching a session the user left), sees mcp__code_desktop__* on its first request;
@@ -16,6 +16,7 @@ import path from 'node:path'
 import { LineTransport } from '../packages/acp-bridge/src/transport.js'
 import { boundedReady, sessionToken, shareAppTools } from '../packages/codex-app-server/src/app-tools.js'
 import { completeToolItem, toolItem } from '../packages/codex-app-server/src/projection.js'
+import { ipcPath } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const SERVER_SCRIPT = path.resolve(root, '../app/electron/agent-tools-server.mjs')
@@ -25,7 +26,7 @@ const APP_TOOL = 'mcp__code_desktop__ping'
 /** The app's side of the channel (agent-tools-host.cjs serve): ping answers, hang never does. */
 async function fakeChannel(dir, token) {
   const seen = { hellos: [], calls: [], cancels: [] }
-  const socketPath = path.join(dir, 's')
+  const socketPath = ipcPath(dir)
   const server = net.createServer((socket) => {
     let buffer = ''
     let hello = null
@@ -141,7 +142,7 @@ test('projection: an MCP call stopped before the bridge recorded it as aborted i
   assert.equal(failed.error.message, 'Error: no preview is open')
 })
 
-test('DeepSeek core: first turns see OpenClaude Desktop tools, sub-agents share the root client, Stop interrupts an app tool call', { timeout: 240000 }, async () => {
+test('DeepSeek core: first turns see Kyro tools, sub-agents share the root client, Stop interrupts an app tool call', { timeout: 240000 }, async () => {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cdt-ds2-')))
   const workspace = path.join(home, 'w')
   fs.mkdirSync(workspace)

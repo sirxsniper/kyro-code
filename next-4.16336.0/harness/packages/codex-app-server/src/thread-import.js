@@ -1,5 +1,5 @@
 /**
- * codeDesktop/thread/import: a conversation from another coding agent (OpenClaude Desktop's Import Chat History,
+ * codeDesktop/thread/import: a conversation from another coding agent (Kyro's Import Chat History,
  * app/electron/chat-import) as a native Harness session the user continues here.
  *
  * The messages arrive already flattened to text (chat-import convert.mjs toDshSeed: tool calls and results folded into

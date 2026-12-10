@@ -1,7 +1,12 @@
 import test from 'node:test'
+import path from 'node:path'
 import assert from 'node:assert/strict'
 import { ThreadProjector, LiveStreamMapper, isActivity, toolItem, completeToolItem, assistantItemId, projectHistory, settledMessage, settledStatus, codexErrorInfoOf, failureError, resumeReplayNotes } from '../packages/codex-app-server/src/projection.js'
 import { unifiedDiff } from '../packages/codex-app-server/src/diff.js'
+
+// A workspace path in the host's own form (/w on macOS/Linux, <drive>:\w on Windows): items resolve paths natively.
+const W = path.resolve('/w')
+const at = (...parts) => path.join(W, ...parts)
 
 let seq = 0
 const ev = (type, data) => ({ type, data, seq: ++seq, time: 1_000_000 + seq })
@@ -31,16 +36,16 @@ test('injected context messages do not become user items; held messages attach a
 })
 
 test('bash, write, edit, read and unknown tools map to the matching Codex items', () => {
-  const bash = toolItem({ callId: 'c1', name: 'bash', args: { command: 'ls -la', description: 'list' }, cwd: '/w' })
-  assert.equal(bash.type, 'commandExecution'); assert.equal(bash.command, 'ls -la'); assert.equal(bash.cwd, '/w')
+  const bash = toolItem({ callId: 'c1', name: 'bash', args: { command: 'ls -la', description: 'list' }, cwd: W })
+  assert.equal(bash.type, 'commandExecution'); assert.equal(bash.command, 'ls -la'); assert.equal(bash.cwd, W)
   const done = completeToolItem(bash, { name: 'bash', args: {}, result: { content: [{ type: 'text', text: 'a\nb\n[exit code: 2]' }], isError: false }, durationMs: 5 })
   assert.equal(done.exitCode, 2); assert.equal(done.status, 'failed'); assert.equal(done.aggregatedOutput, 'a\nb')
-  const write = toolItem({ callId: 'c2', name: 'write', args: { file_path: 'x.txt', content: 'hi\n' }, cwd: '/w' })
-  assert.equal(write.type, 'fileChange'); assert.deepEqual(write.changes[0].kind, { type: 'add' }); assert.equal(write.changes[0].path, '/w/x.txt')
-  const edit = toolItem({ callId: 'c3', name: 'edit', args: { file_path: '/w/y.txt', old_string: 'a', new_string: 'b' }, cwd: '/w' })
+  const write = toolItem({ callId: 'c2', name: 'write', args: { file_path: 'x.txt', content: 'hi\n' }, cwd: W })
+  assert.equal(write.type, 'fileChange'); assert.deepEqual(write.changes[0].kind, { type: 'add' }); assert.equal(write.changes[0].path, at('x.txt'))
+  const edit = toolItem({ callId: 'c3', name: 'edit', args: { file_path: at('y.txt'), old_string: 'a', new_string: 'b' }, cwd: W })
   assert.equal(edit.changes[0].diff, '@@ -1,1 +1,1 @@\n-a\n+b\n')
-  const read = toolItem({ callId: 'c4', name: 'read', args: { file_path: 'z.md' }, cwd: '/w' })
-  assert.equal(read.commandActions[0].type, 'read'); assert.equal(read.commandActions[0].path, '/w/z.md')
+  const read = toolItem({ callId: 'c4', name: 'read', args: { file_path: 'z.md' }, cwd: W })
+  assert.equal(read.commandActions[0].type, 'read'); assert.equal(read.commandActions[0].path, at('z.md'))
   const readDone = completeToolItem(read, { name: 'read', args: {}, result: { content: [{ type: 'text', text: '1: hello\n\n(End of file - total 1 lines)' }], isError: false }, durationMs: 1 })
   assert.equal(readDone.aggregatedOutput, '1: hello')
   const other = toolItem({ callId: 'c5', name: 'set_goal', args: { goal: 'x' } })
@@ -242,10 +247,10 @@ test('web_search is a web search item and glob a pattern search', () => {
   const fetch = toolItem({ callId: 'f', name: 'web_fetch', args: { url: 'https://a.test' } })
   assert.deepEqual(fetch.action, { type: 'openPage', url: 'https://a.test' })
   assert.equal(completeToolItem(fetch, { name: 'web_fetch', args: {}, result: { content: [{ type: 'text', text: '# A' }], isError: false } }).results, '# A')
-  const glob = toolItem({ callId: 'g', name: 'glob', args: { pattern: '**/*.md', path: 'docs' }, cwd: '/w', definition: { presentCall: () => ({ card: 'generic', kind: 'search', title: 'Glob **/*.md in docs' }) } })
+  const glob = toolItem({ callId: 'g', name: 'glob', args: { pattern: '**/*.md', path: 'docs' }, cwd: W, definition: { presentCall: () => ({ card: 'generic', kind: 'search', title: 'Glob **/*.md in docs' }) } })
   // The raw inputs ride along (arguments) so the row lists the call's real keys, not 'command:'.
   // tool (R06): glob reads 'found files' in a group summary, grep 'searched code'.
-  assert.deepEqual(glob.commandActions[0], { type: 'search', command: 'Glob **/*.md in docs', query: '**/*.md', path: '/w/docs', tool: 'glob', arguments: { pattern: '**/*.md', path: 'docs' } })
+  assert.deepEqual(glob.commandActions[0], { type: 'search', command: 'Glob **/*.md in docs', query: '**/*.md', path: at('docs'), tool: 'glob', arguments: { pattern: '**/*.md', path: 'docs' } })
   assert.deepEqual(toolItem({ callId: 'g3', name: 'grep', args: { pattern: 'x', glob: '*.js', output_mode: 'content' } }).commandActions[0].arguments, { pattern: 'x', glob: '*.js', output_mode: 'content' })
   assert.equal(toolItem({ callId: 'g2', name: 'grep', args: { pattern: 'TODO' } }).commandActions[0].query, 'TODO')
 })

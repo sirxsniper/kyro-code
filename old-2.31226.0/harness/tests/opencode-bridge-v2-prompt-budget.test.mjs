@@ -356,7 +356,7 @@ test('a fork keeps its source\'s skill catalog hint, as it keeps its tool select
 
 // ---------------------------------------------------------------- stablePrefix
 const COWORK_PROMPT = (id) => [
-  'You are a task assistant in OpenClaude Desktop Cowork. Help the user with documents and files. No folder is connected to this task yet.',
+  'You are a task assistant in Kyro Cowork. Help the user with documents and files. No folder is connected to this task yet.',
   `Your outputs folder is /Users/me/Library/Application Support/App/cowork-sessions/${id}/outputs. Save the files you create for the user there.`,
   'Connected folders:\n- /Users/me/Documents/Taxes\n- /Users/me/Desktop',
   'Writing outside the connected folders and the outputs folder is blocked. If you need another folder, ask the user and/or use the request tool; see https://example.com/help for more.',

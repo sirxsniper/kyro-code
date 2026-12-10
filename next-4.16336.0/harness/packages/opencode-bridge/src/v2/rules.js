@@ -6,7 +6,7 @@
  * mode and every non-read call asks:
  *
  *   * * ask; the read tools allow (read, glob, grep, todowrite, question, skill, webfetch, websearch, subagent);
- *   .env behind a card; OpenClaude Desktop's own tools allow; v2's plan folder (~/.opencode/plan: edit allow, and
+ *   .env behind a card; Kyro's own tools allow; v2's plan folder (~/.opencode/plan: edit allow, and
  *   external_directory allow, which the plan agent itself doesn't grant); the folders v2 no longer allows by itself
  *   (tool-output, shell output, skills, references: external_directory allow); `execute * deny` (Code Mode off: MCP
  *   and app tools are direct tools, so an approval's source.id names the real call); turned-off skills by name and

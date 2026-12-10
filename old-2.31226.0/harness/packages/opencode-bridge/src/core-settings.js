@@ -7,7 +7,7 @@ const isRecord = (value) => !!value && typeof value === 'object' && !Array.isArr
 
 /**
  * The settings a flavor offers. kind 'config': a key of the agent's config (dotted path); kind 'env': an environment
- * switch of the agent server. default: what the agent does when OpenClaude Desktop sets nothing.
+ * switch of the agent server. default: what the agent does when Kyro sets nothing.
  */
 export function coreSettingDefs(flavor) {
   // OpenCode 2.x: web search is its config `websearch` (false turns it off; Exa needs no key there, so it is on unless

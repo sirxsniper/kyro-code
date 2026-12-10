@@ -1,6 +1,6 @@
 /**
  * Plugin management: the profile's dsh-plugin-manager service (what the
- * DeepSeek app's Plugins page and `dsh plugin` use) behind OpenClaude Desktop
+ * DeepSeek app's Plugins page and `dsh plugin` use) behind Kyro
  * bridge methods. Codex's plugin/install installs from a marketplace by
  * name; a Harness plugin is an npm bundle named by a package spec, so these
  * are their own methods:
@@ -16,7 +16,7 @@
  * codeDesktop/plugin/changed (plugin-manager/changed). A ChangeResult's
  * `application` says whether the running core already uses the change
  * ('applied') or needs a restart ('restart-required': this profile runs
- * without HMR). OpenClaude Desktop restarts the core before the next new
+ * without HMR). Kyro restarts the core before the next new
  * session once nothing runs on it (app/electron/core-restart.cjs), so a
  * restart-required change is ready in a new session.
  */
@@ -102,9 +102,9 @@ export async function pluginRequest(method, params, manager) {
     case 'codeDesktop/plugin/setEnabled': {
       if (typeof params?.enabled !== 'boolean') throw invalidParams('enabled must be true or false')
       const name = nameParam(params?.pluginName)
-      // A bundle that can't work in OpenClaude Desktop (catalog.js UNAVAILABLE_BUNDLES) is never turned on from here: Agent
+      // A bundle that can't work in Kyro (catalog.js UNAVAILABLE_BUNDLES) is never turned on from here: Agent
       // Team would take the sub-agents away, Schedule would never start. Turning one off still works.
-      if (params.enabled && Object.hasOwn(UNAVAILABLE_BUNDLES, name)) throw new RpcError(-32600, 'This plugin can’t run in OpenClaude Desktop, so it stays off.')
+      if (params.enabled && Object.hasOwn(UNAVAILABLE_BUNDLES, name)) throw new RpcError(-32600, 'This plugin can’t run in Kyro, so it stays off.')
       return requireManager(manager).setBundleEnabled(name, params.enabled)
     }
     case 'codeDesktop/plugin/remove':

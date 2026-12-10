@@ -13,8 +13,8 @@
 //     spec's env, and only the target it starts gets the tombstoned env;
 //   - a spec that names ELECTRON_RUN_AS_NODE itself.
 // Not covered (the spawn is not the subprocess service's): stdio MCP servers (dsh-mcp-client hands
-// scrubbedParentEnv() to the MCP SDK's own spawn). Those would need dsh-mcp-client's buildChildEnv to drop it; OpenClaude
-// Desktop's own code_desktop server names the variable in its config env, so it would keep working.
+// scrubbedParentEnv() to the MCP SDK's own spawn). Those would need dsh-mcp-client's buildChildEnv to drop it; Kyro's
+// own code_desktop server names the variable in its config env, so it would keep working.
 // Nothing happens when this process is not Electron (every macOS core, a Windows core on a real node.exe).
 import { symbols } from '@deepseek-ai/cordis'
 

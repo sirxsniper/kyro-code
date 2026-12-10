@@ -5,7 +5,7 @@
  * wire id is the bare model id, except on a second provider serving the same
  * id: `provider/model`, its name followed by the provider's. Reasoning
  * efforts pass through verbatim (Harness ids such as off/low/high/max);
- * OpenClaude Desktop labels them by capitalizing the id.
+ * Kyro labels them by capitalizing the id.
  * A description comes from the catalog only: a model without one has none
  * (the menu hides the empty line).
  */

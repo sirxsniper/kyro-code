@@ -18,6 +18,7 @@ import { beginTurnStats, updateTurnUsage } from '../../app/src/transcript-runtim
 import { observeAgentEvent, agentView } from '../../app/src/agent-model.mjs'
 import { emptyState, reduce } from '../../app/src/state.js'
 import { backgroundTasks, taskSections } from '../../app/src/background-tasks-model.mjs'
+import { NODE_AGENT } from './portable.mjs'
 
 const mkTmp = (prefix = 'r3-acp-common-') => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -178,7 +179,7 @@ test('AUDIT-R3-01: store.js safeId escapes dot traversal and server requireId re
 
     // Server RPC requireId must reject '..', '.', and slashes
     const fakeBin = writeScript(tmp, 'agy', `process.stdin.resume()`)
-    const b = startBridge({ adapter: antigravity, env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir } })
+    const b = startBridge({ adapter: antigravity, env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir } })
     try {
       for (const bad of ['..', '.', 'a/b', 'a\\b', 'a\0b']) {
         await assert.rejects(b.call('thread/delete', { threadId: bad }), /Invalid threadId/)
@@ -433,7 +434,7 @@ readline.createInterface({ input: process.stdin }).on('line', async (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method) => {
       if (method.endsWith('/requestApproval')) return { decision: 'accept' }
       return {}
@@ -497,7 +498,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -621,7 +622,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const heldApprovals = []
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method, params, id) => {
       if (method.endsWith('/requestApproval')) {
         return new Promise((resolve) => heldApprovals.push({ id, params, resolve }))
@@ -693,7 +694,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const bA = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeA, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'stateA') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeA, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'stateA') },
   })
   try {
     await bA.call('initialize', {})
@@ -748,7 +749,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 
   const bB = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeB, CODE_DESKTOP_BRIDGE_STATE: stateB },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeB, CODE_DESKTOP_BRIDGE_STATE: stateB },
   })
   try {
     await bB.call('initialize', {})
@@ -819,7 +820,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   let resolvePerm = null
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
     onRequest: async (method) => {
       if (method.endsWith('/requestApproval')) return new Promise((r) => { resolvePerm = r })
       return {}
@@ -934,7 +935,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   const permThreadIds = []
   let b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
     onRequest: async (method, params) => {
       if (method.endsWith('/requestApproval')) {
         permThreadIds.push(params.threadId)
@@ -965,7 +966,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
     st.flush()
     b = startBridge({
       adapter: antigravity,
-      env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+      env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
     })
     await b.call('initialize', {})
     await b.call('thread/resume', { threadId: tFast.id, cwd: tmp })
@@ -1023,7 +1024,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1122,7 +1123,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -1218,7 +1219,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -1275,7 +1276,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1325,7 +1326,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1395,7 +1396,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: path.join(tmp, 'state') },
   })
   try {
     await b.call('initialize', {})
@@ -1450,7 +1451,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1504,7 +1505,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: { ...antigravity, spareHost: false },
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeAgy, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeAgy, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1563,7 +1564,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1665,7 +1666,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `)
   const b = startBridge({
     adapter: antigravity,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1774,7 +1775,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   }
   const b = startBridge({
     adapter: customAdapter,
-    env: { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
+    env: { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir },
   })
   try {
     await b.call('initialize', {})
@@ -1876,7 +1877,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
     sessionFeatures: { ...antigravity.sessionFeatures, fork: 'acp', revert: true },
     revertSession: () => true,
   }
-  const env = { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir }
+  const env = { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_BRIDGE_STATE: stateDir }
   const b1 = startBridge({ adapter: customAdapter, env })
   let rootId
   let t1Id
@@ -1980,7 +1981,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
     const dir = path.join(stateDir, 'threads')
     return fs.existsSync(dir) ? fs.readdirSync(dir).filter((name) => name.startsWith('pending-')) : []
   }
-  const env = { PATH: process.env.PATH, HOME: tmp, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: stateDir }
+  const env = { PATH: process.env.PATH, HOME: tmp, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: fakeBin, CODE_DESKTOP_AGENT_VERSION: '1.5.21', CODE_DESKTOP_BRIDGE_STATE: stateDir }
   const b = startBridge({ adapter: antigravity, env })
   try {
     await b.call('initialize', {})

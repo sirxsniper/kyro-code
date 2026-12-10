@@ -407,7 +407,7 @@ test('plugin.updated: a new failure is a notice and codeDesktop/plugin/changed, 
     fake.state.plugins.push({ id: 'code-desktop', source: { type: 'local', path: bridge.config.pluginDir }, features: {}, state: { status: 'failed', error: 'boom' } })
     fake.emit('plugin.updated', {}, {})
     await until(() => notes.filter((note) => note.method === 'codeDesktop/plugin/changed').length === 2, 'the second change')
-    assert.ok(notes.some((note) => note.method === 'configWarning' && /OpenClaude Desktop's OpenCode plugin failed to load: boom/.test(note.params.summary)))
+    assert.ok(notes.some((note) => note.method === 'configWarning' && /Kyro's OpenCode plugin failed to load: boom/.test(note.params.summary)))
 
     // Two folders publishing plugin.updated inside one burst: both are read again (each location has its own list).
     const project = path.join(bridge.homeDir(), 'proj')

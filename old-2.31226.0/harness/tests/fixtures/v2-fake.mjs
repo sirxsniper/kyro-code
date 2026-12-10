@@ -861,7 +861,8 @@ export const GUARDED_V2 = new Set(['opencode.provider.opencode', 'opencode.confi
  */
 export function resolvePluginsV2(entries, { folders = {}, modules = {}, builtins = BUILTIN_PLUGINS_V2 } = {}) {
   const matches = (selector, id) => selector === '*' || (selector.endsWith('.*') ? id.startsWith(selector.slice(0, -1)) : selector === id)
-  const isPath = (target) => target.startsWith('/')
+  // An absolute path on the host (C:\… or \\server\… on Windows), as OpenCode's plugin folding treats it.
+  const isPath = (target) => target.startsWith('/') || /^[A-Za-z]:[\\/]|^\\\\/.test(target)
   const list = Array.isArray(entries) ? entries : []
   const operations = [
     ...list.filter((entry) => entry?.type === 'directory').flatMap((entry) => (folders[entry.path] ?? []).map((item) => ({ type: 'add', target: item.target, id: item.id }))),

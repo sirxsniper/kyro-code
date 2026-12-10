@@ -1,5 +1,5 @@
 // The chrome-devtools MCP server (app/electron/devtools-mcp/: Google's chrome-devtools-mcp on the app's preview tabs) next
-// to OpenClaude Desktop's own code_desktop server on every core that gets that one. The app hands the definition over in
+// to Kyro's own code_desktop server on every core that gets that one. The app hands the definition over in
 // CODE_DESKTOP_DEVTOOLS_MCP_SERVER ({name, command, args, env}); here a tiny stdio MCP server stands in for it (it records
 // what it is asked), so no browser is involved. Codex gets `-c mcp_servers.chrome_devtools.*` (app/tests covers that).
 import { test } from 'node:test'
@@ -21,20 +21,22 @@ import { devtoolsServer as opencodeDevtools, opencodeDevtoolsEntry, DEVTOOLS_WS_
 import { FLAVORS, withApi } from '../packages/opencode-bridge/src/flavor.js'
 import { BridgeConfig } from '../packages/opencode-bridge/src/config.js'
 import { BridgeConfigV2 } from '../packages/opencode-bridge/src/v2/config.js'
+import { ipcPath } from './portable.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const made = []
 const tmp = (prefix = 'cdt-devtools-') => { const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix))); made.push(dir); return dir }
-test.after(() => { for (const dir of made) fs.rmSync(dir, { recursive: true, force: true }) })
+// Windows keeps a folder busy for a moment after the process using it exits: retry, and never fail the file on cleanup.
+test.after(() => { for (const dir of made) { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }) } catch {} } })
 
 const WS = `ws://127.0.0.1:61234/devtools/browser/${'ab'.repeat(32)}`
-const definition = (command = '/Apps/OpenClaude Desktop', script = '/Apps/harness/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js') => ({
+const definition = (command = '/Apps/Kyro', script = '/Apps/harness/node_modules/chrome-devtools-mcp/out/Default/gen/src/bin/chrome-devtools-mcp.js') => ({
   name: 'chrome-devtools', command, args: [script, '--wsEndpoint', WS, '--no-usage-statistics', '--no-performance-crux'],
   env: { ELECTRON_RUN_AS_NODE: '1', CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: '1', CHROME_DEVTOOLS_MCP_NO_CONFIG_DISCOVERY: '1', CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS: '1' },
 })
 const TOOLS = {
-  CODE_DESKTOP_AGENT_TOOLS_SERVER: JSON.stringify({ name: 'code_desktop', command: '/Apps/OpenClaude Desktop', args: ['/Apps/agent-tools-server.mjs'], env: { ELECTRON_RUN_AS_NODE: '1' } }),
+  CODE_DESKTOP_AGENT_TOOLS_SERVER: JSON.stringify({ name: 'code_desktop', command: '/Apps/Kyro', args: ['/Apps/agent-tools-server.mjs'], env: { ELECTRON_RUN_AS_NODE: '1' } }),
   CODE_DESKTOP_AGENT_TOOLS_SOCKET: '/tmp/cd-tools-x/s',
   CODE_DESKTOP_AGENT_TOOLS_TOKEN: 'tok',
 }
@@ -50,13 +52,14 @@ test('every core parses the same definition; a broken one gives nothing', () => 
   const acp = acpDevtoolsServer(acpDevtools(DEVTOOLS))
   assert.deepEqual(acp.env, Object.entries(definition().env).map(([name, value]) => ({ name, value })))
   // An adapter that drops ELECTRON_RUN_AS_NODE from a server's env passes it in the command.
-  const runAsNode = acpDevtoolsServer(acpDevtools(DEVTOOLS), { runAsNodeInCommand: true })
+  // The macOS/Linux form (Windows writes a .cmd launcher instead: win-core-bridges.test.mjs).
+  const runAsNode = acpDevtoolsServer(acpDevtools(DEVTOOLS), { runAsNodeInCommand: true, platform: 'darwin' })
   assert.equal(runAsNode.command, '/usr/bin/env')
-  assert.deepEqual(runAsNode.args.slice(0, 2), ['ELECTRON_RUN_AS_NODE=1', '/Apps/OpenClaude Desktop'])
+  assert.deepEqual(runAsNode.args.slice(0, 2), ['ELECTRON_RUN_AS_NODE=1', '/Apps/Kyro'])
   // OpenCode: the endpoint (its token) leaves the config file for an {env:} reference.
   const opencode = opencodeDevtools(DEVTOOLS)
   assert.equal(opencode.wsEndpoint, WS)
-  assert.deepEqual(opencodeDevtoolsEntry(opencode).command, ['/Apps/OpenClaude Desktop', definition().args[0], '--wsEndpoint', `{env:${DEVTOOLS_WS_ENV}}`, '--no-usage-statistics', '--no-performance-crux'])
+  assert.deepEqual(opencodeDevtoolsEntry(opencode).command, ['/Apps/Kyro', definition().args[0], '--wsEndpoint', `{env:${DEVTOOLS_WS_ENV}}`, '--no-usage-statistics', '--no-performance-crux'])
   assert.equal(opencodeDevtools({ CODE_DESKTOP_DEVTOOLS_MCP_SERVER: JSON.stringify({ ...definition(), args: ['x', '--wsEndpoint', 'ws://evil.example/'] }) }), null)
 })
 
@@ -160,7 +163,7 @@ test('DeepSeek core: a thread runs chrome-devtools beside code_desktop; the mode
   const devtoolsLog = path.join(home, 'devtools.log')
   // The app's channel, enough for code_desktop to come up (hello / welcome / an empty list).
   const token = 'secret-token'
-  const socketPath = path.join(home, 's')
+  const socketPath = ipcPath(home)
   const channel = net.createServer((socket) => {
     let buffer = '', hello = false
     socket.setEncoding('utf8')

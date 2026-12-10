@@ -235,7 +235,7 @@ export function importTurnsOf(value) {
 }
 
 /**
- * The session's added folders (/add-dir, OpenClaude Desktop's writable roots) as ACP additionalDirectories, for an agent that
+ * The session's added folders (/add-dir, Kyro's writable roots) as ACP additionalDirectories, for an agent that
  * declares sessionCapabilities.additionalDirectories (Kimi: they join its workspace, its prompt's Additional
  * Directories section and its AGENTS.md / skills discovery). Kimi honors them on session/new.
  */
@@ -285,11 +285,11 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
   // Per-server log wrapper so AgentHost instances spawned for this serve() (including adapter login hosts) have a unique identity.
   const serverLog = (line) => log(line)
   const program = agentProgram(env, adapter)
-  // The agent's own environment: the user's, without OpenClaude Desktop's launch variables.
+  // The agent's own environment: the user's, without Kyro's launch variables.
   const agentEnv = Object.fromEntries(Object.entries(env).filter(([key]) => !key.startsWith('CODE_DESKTOP_') && key !== 'ELECTRON_RUN_AS_NODE'))
   const stateDir = env.CODE_DESKTOP_BRIDGE_STATE || path.join(os.homedir(), '.code-desktop', 'acp-bridge', adapter?.id ?? 'unknown')
   fs.mkdirSync(stateDir, { recursive: true })
-  // OpenClaude Desktop's own tools (app-tools.js): one code_desktop server per app session, never in throwaway sessions.
+  // Kyro's own tools (app-tools.js): one code_desktop server per app session, never in throwaway sessions.
   const appTools = appToolsServer(env)
   const devtoolsMcp = devtoolsServer(env)
   const sessionMcpServers = (thread, session) => {
@@ -308,7 +308,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
     const identity = thread.appToolsSession ?? (typeof thread.id === 'string' && thread.id && !thread.id.startsWith('pending-') ? thread.id : null)
     return appToolsLaunchEntry(appTools, identity)
   }
-  // OpenClaude Desktop's tools server's instructions (the preview verification workflow, "these act on this session only"),
+  // Kyro's tools server's instructions (the preview verification workflow, "these act on this session only"),
   // for an agent that never shows the model an MCP server's initialize instructions (adapter.appToolsInstructions: Kimi,
   // MiniMax, Qwen): only while the thread's sessions get that server (named as sessionMcpServers / launchAppTools name it),
   // and never once the user switched it off. '' otherwise.
@@ -389,7 +389,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
     log: serverLog,
     commandLine: (args) => commandLine(program, args),
     utility: () => utilityHost(),
-    // OpenClaude Desktop's code_desktop server too, so its calls read as that server's (Gemini names tools mcp_<server>_<tool>).
+    // Kyro's code_desktop server too, so its calls read as that server's (Gemini names tools mcp_<server>_<tool>).
     mcpServerNames: (cwd = null) => { let names = []; try { names = adapter.mcpServers(ctx, cwd).map((server) => server.name) } catch {} return appTools ? [...names, appTools.name] : names },
     // Background stale-while-revalidate refresh (Antigravity): push changed buckets through account/rateLimits/updated.
     onRateLimitsRefreshed: (snapshot) => { if (!closed && snapshot) quotaWatch.push(formatRateLimits(snapshot)) },
@@ -419,7 +419,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
 
   function requireAgent() {
     if (initError) throw new RpcError(SERVER_ERROR, initError)
-    if (!adapter) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop could not tell which ACP agent to run (set CODE_DESKTOP_ACP_AGENT to antigravity).')
+    if (!adapter) throw new RpcError(SERVER_ERROR, 'Kyro could not tell which ACP agent to run (set CODE_DESKTOP_ACP_AGENT to antigravity).')
     if (!program.binary) throw new RpcError(SERVER_ERROR, `${adapter.name} is not installed. Install it in Settings › Cores, or put \`${adapter.binaryNames[0]}\` on your PATH.`)
   }
 
@@ -653,14 +653,14 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
       dynamicWorkflows: thread.dynamicWorkflows === true,
       // An agent that takes the reasoning effort only at launch (adapter.effortInLaunch: Gemini's thinking config).
       effort: thread.effort ?? null,
-      // OpenClaude Desktop's tools server name, when sessions get one (Gemini lets it past a user's mcp.allowed list).
+      // Kyro's tools server name, when sessions get one (Gemini lets it past a user's mcp.allowed list).
       appTools: appTools?.name ?? null,
       // The whole server for an agent that declares it in its launch config (adapter.appToolsInLaunch), else null.
       appToolsEntry: launchAppTools(thread),
     }
   }
 
-  // OpenClaude Desktop's tools changed (codeDesktop/appTools/changed: a Settings switch turned Dynamic workflows or the
+  // Kyro's tools changed (codeDesktop/appTools/changed: a Settings switch turned Dynamic workflows or the
   // preview on or off). The ACP agents keep the MCP tool list they read when the session opened (Kimi, Qwen and
   // MiniMax ignore tools/list_changed), so the change is part of the launch key: an idle session relaunches before
   // its next turn and session/load lists the tools again; a busy one once its work ends (deferRestart).
@@ -676,7 +676,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
       elicitation: (params) => onElicitation(thread, params),
       extension: async (method, params) => {
         const answer = adapter.onExtension?.(method, params, agentTurnApi(thread))
-        if (answer === undefined) throw new RpcError(METHOD_NOT_FOUND, `${method} is not supported by OpenClaude Desktop.`)
+        if (answer === undefined) throw new RpcError(METHOD_NOT_FOUND, `${method} is not supported by Kyro.`)
         return answer
       },
     }
@@ -1289,7 +1289,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
       thread.suppress = true
       // The agent's own copy may be gone (Gemini's session retention): the adapter can write it back from the history.
       const restored = adapter.beforeLoad?.(ctx, thread.id, { cwd: thread.cwd, turns: thread.projector.turns }) === true
-      if (restored) thread.pendingNote = `${adapter.name} had deleted its copy of this conversation (its session retention period ended). OpenClaude Desktop restored the messages from its own history; earlier tool results are not included.`
+      if (restored) thread.pendingNote = `${adapter.name} had deleted its copy of this conversation (its session retention period ended). Kyro restored the messages from its own history; earlier tool results are not included.`
       result = await host.call('session/load', { sessionId: thread.id, cwd: storedIn, mcpServers: sessionMcpServers(thread, thread.id), ...additionalDirectoriesFor(host, thread), ...sessionMetaFor(thread.hostConfig) }, 180000)
       try { adapter.afterLoad?.(ctx, thread.id) } catch {}
       // An agent that replays the conversation after session/load answers (adapter.replaysAfterLoad: Gemini): the
@@ -1315,7 +1315,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
 
   /**
    * An agent that declares a session's MCP tools only once its servers have connected (adapter.awaitSessionTools: Qwen
-   * discovers them in the background, and after session/resume the first prompt went out with none of OpenClaude Desktop's
+   * discovers them in the background, and after session/resume the first prompt went out with none of Kyro's
    * tools): the thread's next prompt waits for them (runTurnBody), as long as the adapter allows. null when no wait.
    */
   function awaitSessionTools(thread, host) {
@@ -1467,7 +1467,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
   }
 
   /**
-   * The ACP mode for the thread's OpenClaude Desktop mode: plan for the read-only modes a user is in (Plan, chat, review), the
+   * The ACP mode for the thread's Kyro mode: plan for the read-only modes a user is in (Plan, chat, review), the
    * agent's asking mode otherwise. readOnly (a /workflow agent nobody answers) stays in the asking mode: the agent's plan
    * mode would have it write a plan and end on a plan review or question (Kimi), or take its shell away and wait for
    * the user (Gemini); decide() refuses its edits and the read-only sandbox holds.
@@ -3808,7 +3808,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
     }
     const item = detached ? projector.detachedItem(call) : projector.itemForPermission(call, notes)
     emit(notes)
-    // OpenClaude Desktop's own tools need no card here: the app asks the user itself where it matters (as for Codex).
+    // Kyro's own tools need no card here: the app asks the user itself where it matters (as for Codex).
     if (appTools && item?.type === 'mcpToolCall' && item.server === appTools.name) return selected(optionFor(options, 'allow_once', 'allow_always'))
     const paths = pathsOf(call, thread.cwd)
     const roots = [thread.cwd, ...(thread.permission.writableRoots ?? [])]
@@ -4152,7 +4152,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
   const PLAN_APPROACH = 'plan-approach'
   const PLAN_LEAVE = 'Leave Plan mode without implementing'
 
-  /** A plan review: the plan item, then OpenClaude Desktop's plan card (question id 'plan-review'). */
+  /** A plan review: the plan item, then Kyro's plan card (question id 'plan-review'). */
   async function reviewPlan(thread, params, plan, call) {
     const turn = thread.projector.activeTurn ?? thread.projector.ensureTurn([], Date.now())
     const text = planTextOf(plan, call)
@@ -4345,7 +4345,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
       let host = await ensureHost(thread, { guard: () => !state.cancelled && thread.prompt === state })
       thread.suppress = false
       stopped()
-      // OpenClaude Desktop's tools, where the agent declares them only once their server has connected (awaitSessionTools).
+      // Kyro's tools, where the agent declares them only once their server has connected (awaitSessionTools).
       if (thread.toolsReady) { const ready = thread.toolsReady; thread.toolsReady = null; await ready }
       stopped()
       // Mode / model / effort applied in the background right after thread/start: settle before sending the first prompt.
@@ -4914,7 +4914,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
 
   /** A mode the agent cannot fully honour is said once per thread and mode (never silently weaker). */
   function warnPermission(thread) {
-    // appTools: the session gets OpenClaude Desktop's tools server (not switched off). An adapter may answer several messages.
+    // appTools: the session gets Kyro's tools server (not switched off). An adapter may answer several messages.
     const appToolsOn = Boolean(appTools) && !(thread.tools?.disabledServers ?? []).includes(appTools.name)
     const answer = adapter.permissionWarning?.(thread.permission.mode, { agentHome: thread.agentHome, tools: thread.tools, custom: thread.custom, developerInstructions: thread.developerInstructions, appTools: appToolsOn })
     const messages = (Array.isArray(answer) ? answer : [answer]).filter((message) => typeof message === 'string' && message)
@@ -5245,7 +5245,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
   async function openThread(id, { load = true } = {}) {
     const callerStartGen = threadCloseGen.get(id) ?? 0
     for (let attempt = 0; attempt < 8; attempt++) {
-      if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+      if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
       const live = threads.get(id)
       // Used again: a release that waited for background work no longer applies.
       if (live && !live.closing && !live.deleted) {
@@ -5260,7 +5260,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
           continue
         }
         const waited = await pendingOpen.promise.catch((error) => ({ __openError: error }))
-        if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+        if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
         if (waited && waited.__openError) {
           if (waited.__openError.__evicted) {
             if ((threadCloseGen.get(id) ?? 0) !== callerStartGen) throw waited.__openError
@@ -5281,7 +5281,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
       const pendingClose = closingById.get(id)
       if (pendingClose) {
         await pendingClose.catch(() => {})
-        if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+        if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
         continue
       }
       const openGen = threadCloseGen.get(id) ?? 0
@@ -5295,16 +5295,16 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
         let meta = store.get(id)
         if (!store.has(id) || meta.deleted) {
           const found = (await listAgentSessions().catch(() => [])).find((session) => session.sessionId === id)
-          if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+          if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
           if ((threadCloseGen.get(id) ?? 0) !== openGen) throw makeEvictedError()
           meta = store.get(id)
           if (!found || meta.deleted) throw threadNotFound(id)
           meta = store.update(id, { cwd: found.cwd ?? os.homedir(), createdAt: found.createdAt ?? found.updatedAt ?? Date.now(), updatedAt: found.updatedAt ?? Date.now(), agentTitle: found.title ?? null, preview: found.preview ?? null, source: 'agent' })
         }
-        if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+        if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
         if (closingById.has(id)) {
           await closingById.get(id).catch(() => {})
-          if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+          if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
         }
         if ((threadCloseGen.get(id) ?? 0) !== openGen) throw makeEvictedError()
         meta = store.get(id)
@@ -5323,7 +5323,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
         }
         if (closed) {
           if (threads.get(id) === thread) threads.delete(id)
-          throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+          throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
         }
         if (thread.closing || thread.deleted || threads.get(id) !== thread) throw makeEvictedError()
         try { settleInterruptedHistory(thread) } catch (error) { log(`history settle: ${error?.message ?? error}`) }
@@ -5331,7 +5331,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
         try { await fillWorkflowAgents(thread) } catch (error) { log(`workflow agents: ${error?.message ?? error}`) }
         if (closed) {
           if (threads.get(id) === thread) threads.delete(id)
-          throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+          throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
         }
         if (thread.closing || thread.deleted || threads.get(id) !== thread) throw makeEvictedError()
         try { linkSubagentItems(thread) } catch (error) { log(`sub-agent links: ${error?.message ?? error}`) }
@@ -5948,7 +5948,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
     })
   }
 
-  /** The agent's own usage records (sessions run outside OpenClaude Desktop) folded into the ledger; OpenClaude Desktop's threads count once. */
+  /** The agent's own usage records (sessions run outside Kyro) folded into the ledger; Kyro's threads count once. */
   function mergeAgentUsage() {
     if (!adapter?.usageRecords) return
     // The workflow runner's sessions reach the ledger through its usage inbox: never counted again from the agent's records.
@@ -6187,7 +6187,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
         core: adapter.id, coreName: adapter.name, label: info.label ?? adapter.name, kind: info.kind ?? null, email: info.email ?? null,
         detail: info.detail ?? null, method: info.method ?? null, hint: info.hint ?? null,
         canSignIn: Boolean(adapter.login || adapter.connectProvider),
-        canSignOut: Boolean(adapter.logout) && (info.canSignOut === true || (info.canSignOut !== false && (info.kind === 'oauth' || (info.kind === 'apiKey' && info.detail === 'Saved in OpenClaude Desktop')))),
+        canSignOut: Boolean(adapter.logout) && (info.canSignOut === true || (info.canSignOut !== false && (info.kind === 'oauth' || (info.kind === 'apiKey' && info.detail === 'Saved in Kyro')))),
         signInType: adapter.login?.type ?? null,
       },
     }
@@ -6258,7 +6258,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
     if (!spec) throw new RpcError(METHOD_NOT_FOUND, `${adapter.name} signs in with an API key in its own settings.`)
     const type = params?.type
     if (type !== spec.type && !(spec.type === 'chatgptDeviceCode' && type === 'chatgpt')) throw new RpcError(INVALID_PARAMS, `${adapter.name} signs in with ${spec.type === 'chatgpt' ? 'a browser page' : 'a device code'}.`)
-    if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+    if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
     const loginId = randomUUID()
     const result = await adapter.startLogin(ctx, { loginId, codeDesktop: params?.codeDesktop && typeof params.codeDesktop === 'object' ? params.codeDesktop : null, onDone: (success, error) => {
       logins.delete(loginId)
@@ -6268,7 +6268,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
     } })
     if (closed) {
       try { await result?.cancel?.() } catch {}
-      throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+      throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
     }
     logins.set(loginId, result)
     if (spec.type === 'chatgpt') return { type: 'chatgpt', loginId, authUrl: result.url }
@@ -6579,7 +6579,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
   }
 
   async function handle(method, params) {
-    if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core is shutting down.')
+    if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core is shutting down.')
     switch (method) {
       case 'initialize': {
         clientReady = true
@@ -6937,7 +6937,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
         const id = requireId(params.threadId)
         if (!store.has(id) && !threads.has(id)) {
           const found = (await listAgentSessions().catch(() => [])).find((session) => session.sessionId === id)
-          if (closed) throw new RpcError(SERVER_ERROR, 'OpenClaude Desktop core stopped.')
+          if (closed) throw new RpcError(SERVER_ERROR, 'Kyro core stopped.')
           if (!found) throw threadNotFound(id)
           store.update(id, { cwd: found.cwd ?? os.homedir(), createdAt: found.createdAt ?? Date.now(), updatedAt: found.updatedAt ?? Date.now(), agentTitle: found.title ?? null, preview: found.preview ?? null, source: 'agent' })
         }
@@ -7324,7 +7324,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
         setImmediate(() => drainQueue(thread))
         return {}
       }
-      // The agent's own settings OpenClaude Desktop can change (adapter.coreSettings: Gemini's and Qwen's settings.json keys).
+      // The agent's own settings Kyro can change (adapter.coreSettings: Gemini's and Qwen's settings.json keys).
       case 'codeDesktop/coreSettings/read': {
         requireAgent()
         if (!adapter.coreSettings) throw new RpcError(METHOD_NOT_FOUND, `${adapter.name} has no settings here.`)
@@ -7472,7 +7472,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
    *           realpath every later session/load|resume names (Gemini's project slug, Kimi's workdir key and Qwen's
    *           sanitizeCwd/hash all derive from it); home and env are the agent's own (agentEnv).
    *   index   the thread's metadata BEFORE opening it (openThread on an id it doesn't know asks the agent's session list,
-   *           whose index may lag the files just written: Kimi), source 'bridge' (OpenClaude's own session, in the real
+   *           whose index may lag the files just written: Kimi), source 'bridge' (Kyro's own session, in the real
    *           agent home: no agentHome), the title as the user's name (an agent title never replaces it).
    *   open    params.turns (Codex turns) become threads/<id>.json and the agent process starts with the first turn
    *           (session/resume on Qwen and Kimi, beforeLoad → session/load → afterLoad on Gemini); without them openThread
@@ -7811,7 +7811,7 @@ export function serve({ input, output, env = process.env, adapter, log = (line) 
         }
       }
       return Promise.allSettled([
-        ...live.map((thread) => closeThread(thread, 'OpenClaude Desktop core stopped.')),
+        ...live.map((thread) => closeThread(thread, 'Kyro core stopped.')),
         ...closingById.values(),
         dropUtility(),
         dropSpare(),

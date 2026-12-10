@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// OpenClaude Desktop core bridge for OpenCode: `app-server --stdio`.
+// Kyro core bridge for OpenCode: `app-server --stdio`.
 //
 // Environment (app/electron/codex.cjs resolveCore):
 //   CODE_DESKTOP_AGENT_BINARY   the agent program (empty → `opencode` on PATH)
@@ -44,6 +44,7 @@ if (process.platform === 'win32' && !runner && /\.cmd$/i.test(binary)) {
   if (target) { binary = target.file; if (target.node) runner = 'node' }
 }
 const appData = process.platform === 'win32' ? (env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming')) : path.join(os.homedir(), 'Library', 'Application Support')
+// The folder name is the app's existing data location: renaming it would orphan every installed user's state.
 const stateDir = env.CODE_DESKTOP_BRIDGE_STATE || path.join(appData, 'OpenClaude Desktop', 'cores', flavor.id, 'state')
 const logFile = path.join(stateDir, 'bridge.log')
 fs.mkdirSync(stateDir, { recursive: true })

@@ -3,7 +3,7 @@
  * mode that Kyro selects through its permission menu.
  *
  *   AskUserQuestionItem            → ToolRequestUserInputQuestion (free text always allowed;
- *                                  multiSelect is an Kyro extension field)
+ *                                  multiSelect is a Kyro extension field)
  *   ToolRequestUserInputResponse   → AskUserQuestionAnswer ({id, selected, custom?})
  *   exit_plan_mode's plan review   a question with intent 'plan-review'; the plan
  *                                  itself renders as a Codex `plan` item (projection.js)

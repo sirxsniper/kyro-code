@@ -389,7 +389,7 @@ export function toolItem({ callId, name, args, cwd, definition, threadId, time =
     // "Searched <pattern>"), not a directory listing.
     const query = args?.pattern ?? args?.query ?? null
     const command = view?.title ?? `${name} ${query ?? ''}`.trim()
-    // arguments (an Kyro extension of the Codex search action): the call's raw
+    // arguments (a Kyro extension of the Codex search action): the call's raw
     // inputs, which the row body lists like the source's generic details (qO). tool (also an
     // extension): the Harness tool name, so a group summary reads glob as the source's
     // 'found files' and grep as 'searched code' (cf6ae6197 fk).

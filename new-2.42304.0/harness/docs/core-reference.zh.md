@@ -72,7 +72,7 @@ profile/cordis.yml ([])
  → <userData>/harness/user.patch.yml                (你自己的补丁，最后生效)
 ```
 
-`<userData>` 在 macOS 上是 `~/Library/Application Support/Kyro`（`CODE_DESKTOP_DATA` 可改）。
+`<userData>` 在 macOS 上是 `~/Library/Application Support/OpenClaude Desktop`（`CODE_DESKTOP_DATA` 可改）。
 所有改动都在**下次内核启动**时生效：Settings › Harness › Restart core（或 Developer › Reconnect）。
 
 ### 1. 随 app 发布：写进 `profile/cordis.patch.yml`

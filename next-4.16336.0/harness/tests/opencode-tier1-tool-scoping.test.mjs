@@ -49,7 +49,7 @@ const WS = `ws://127.0.0.1:61234/devtools/browser/${'cd'.repeat(32)}`
 const APP_TOOLS_ENV = {
   CODE_DESKTOP_AGENT_TOOLS_SERVER: JSON.stringify({
     name: 'code_desktop',
-    command: '/Apps/OpenClaude Desktop',
+    command: '/Apps/Kyro',
     args: ['/Apps/agent-tools-server.mjs'],
     env: { ELECTRON_RUN_AS_NODE: '1' },
     instructions: 'Verifying changes in the preview: use screenshot.',
@@ -58,7 +58,7 @@ const APP_TOOLS_ENV = {
   CODE_DESKTOP_AGENT_TOOLS_TOKEN: 'tier1-secret-token',
   CODE_DESKTOP_DEVTOOLS_MCP_SERVER: JSON.stringify({
     name: 'chrome-devtools',
-    command: '/Apps/OpenClaude Desktop',
+    command: '/Apps/Kyro',
     args: ['/Apps/chrome-devtools-mcp.js', '--wsEndpoint', WS, '--no-usage-statistics'],
     env: { ELECTRON_RUN_AS_NODE: '1' },
   }),
@@ -361,7 +361,7 @@ test('(b) 1.x interactive vs sessionless (ephemeral) threads: interactive keeps 
   const interactive = await bridge.createThread({ cwd, model: 'deepseek/deepseek-reasoner', approvalPolicy: 'on-request', sandbox: 'workspace-write' })
   const mainRuntime = JSON.parse(fs.readFileSync(path.join(bridge.config.runtimeDir, 'sessions', `${interactive.id}.json`), 'utf8'))
   assert.deepEqual(mainRuntime.appTools, { prefix: 'code_desktop_', session: interactive.id })
-  assert.match(mainRuntime.instructions ?? '', /Working visibly in OpenClaude Desktop/)
+  assert.match(mainRuntime.instructions ?? '', /Working visibly in Kyro/)
   const mainRules = patches.get(interactive.id).at(-1)
   assert.equal(patches.get(interactive.id).length, 1, 'computed once with no startup race')
   assert.equal(evaluateRules(mainRules, 'code_desktop_screenshot', '*'), 'allow')

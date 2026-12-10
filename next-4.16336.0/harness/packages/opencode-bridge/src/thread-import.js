@@ -1,5 +1,5 @@
 /**
- * codeDesktop/thread/import: a conversation from another coding agent (OpenClaude Desktop's Import Chat History,
+ * codeDesktop/thread/import: a conversation from another coding agent (Kyro's Import Chat History,
  * app/electron/chat-import) as a new OpenCode / MiMo Code session the user continues here, its earlier turns real
  * history the agent replays to the model, with no model request made for them. Never written to the agent's database
  * by the bridge: each server's own API does the writing.

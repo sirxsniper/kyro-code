@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Context } from '@deepseek-ai/cordis'
@@ -96,7 +97,7 @@ test('normalizeModelParams keeps a clamped whole context window', () => {
 })
 
 test('installContextWindows gives the real llm service the user’s context window for every exact model lookup', async () => {
-  const { LlmRuntime, LlmAdapter } = await import(require.resolve('@deepseek-ai/dsh-llm'))
+  const { LlmRuntime, LlmAdapter } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')).href)
   const ctx = new Context()
   ctx.plugin(LlmRuntime)
   await new Promise((resolve) => ctx.inject(['llm'], (scope) => { resolve(); return scope }))

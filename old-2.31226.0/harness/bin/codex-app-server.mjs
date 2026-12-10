@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * OpenClaude Desktop core entry: a Codex app-server compatible JSON-RPC endpoint on
- * stdio, backed by a DeepSeek Harness runtime. OpenClaude Desktop spawns this as
+ * Kyro core entry: a Codex app-server compatible JSON-RPC endpoint on
+ * stdio, backed by a DeepSeek Harness runtime. Kyro spawns this as
  * `<binary> app-server --stdio`, exactly as it spawned the Codex CLI.
  *
  * Credentials, sessions and settings come from the user's Harness home
@@ -10,6 +10,8 @@
  * (<DSH_HOME>/code-desktop/profile, seeded from ./profile: profile.mjs), so the
  * plugins a user installs are theirs, not this checkout's.
  */
+// Before anything can fail: record a fatal exception or rejection in <core state>/core-crash.log (crash-record.js).
+import '../packages/codex-app-server/src/crash-record.js'
 // First: fetch from the same undici as the global dispatcher (fetch-undici.js).
 import '../packages/codex-app-server/src/fetch-undici.js'
 // Diagnostic only, first so it wraps fetch before any client captures it: OPENCLAUDE_SSE_TRACE=<file> records the
@@ -32,11 +34,11 @@ const templateDir = join(root, 'profile')
 const args = process.argv.slice(2).filter((arg) => arg !== 'app-server' && arg !== '--stdio')
 if (args.includes('--version') || args.includes('-V')) {
   const { default: pkg } = await import('../package.json', { with: { type: 'json' } })
-  process.stdout.write(`code-desktop-deepseek-core ${pkg.version ?? '0.0.0'}\n`)
+  process.stdout.write(`kyro-core ${pkg.version ?? '0.0.0'}\n`)
   process.exit(0)
 }
 
-// Overlays after the app-owned profile (Settings › Harness): OpenClaude Desktop sets
+// Overlays after the app-owned profile (Settings › Harness): Kyro sets
 // CODE_DESKTOP_CORE_PATCHES to <userData>/harness/overlay.patch.yml and
 // user.patch.yml, joined with the path delimiter. CODE_DESKTOP_CORE_SAFE_MODE=1
 // skips them all, so a broken overlay can never lock the core out.
@@ -46,14 +48,14 @@ const patchFiles = process.env.CODE_DESKTOP_CORE_SAFE_MODE === '1'
   : [...new Set(listedPatches.filter((file) => isAbsolute(file) && existsSync(file)))]
 if (listedPatches.length > 0)
   process.stderr.write(process.env.CODE_DESKTOP_CORE_SAFE_MODE === '1'
-    ? `code-desktop-core: safe mode, profile overlays skipped: ${listedPatches.join(', ')}\n`
-    : `code-desktop-core: profile overlays applied: ${patchFiles.length ? patchFiles.join(', ') : '(none found)'}\n`)
+    ? `kyro-core: safe mode, profile overlays skipped: ${listedPatches.join(', ')}\n`
+    : `kyro-core: profile overlays applied: ${patchFiles.length ? patchFiles.join(', ') : '(none found)'}\n`)
 
 try {
   const profileDir = prepareProfile(process.env.CODE_DESKTOP_PROFILE_DIR || join(resolveDshHome(), 'code-desktop', 'profile'), templateDir)
   const profile = loadProfileDirectory('code-desktop-core', profileDir, installAnchor)
   if (profile.skippedBundles.length > 0)
-    throw new Error(`code-desktop-core: profile bundles failed to load: ${profile.skippedBundles.map((b) => `${b.packageName}: ${b.reason}`).join('; ')}`)
+    throw new Error(`kyro-core: profile bundles failed to load: ${profile.skippedBundles.map((b) => `${b.packageName}: ${b.reason}`).join('; ')}`)
   await runProfile({
     environment: loadLayeredEnv('dsh'),
     profile: 'code-desktop',

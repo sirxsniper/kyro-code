@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, realpath, rm } from 'node:fs/promises'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
+import { coreExecutable } from './portable.mjs'
 
 const require = createRequire(import.meta.url)
 const { CodexClient } = require('../../app/electron/codex.cjs')
@@ -61,7 +62,7 @@ export async function core(t, respond) {
   })
   const events = []
   const connect = async () => {
-    const client = new CodexClient({ binary: path.join(root, 'bin/codex-app-server.mjs'), initializeTimeout: 60000 })
+    const client = new CodexClient({ binary: coreExecutable(path.join(root, 'bin/codex-app-server.mjs')), initializeTimeout: 60000 })
     client.on('event', (event) => events.push(event))
     await client.start()
     return client

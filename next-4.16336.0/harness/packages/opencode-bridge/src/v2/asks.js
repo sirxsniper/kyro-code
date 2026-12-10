@@ -56,7 +56,7 @@ const GLOBAL_OWNER_V2 = 'global'
 
 export const UNATTENDED_V2 = 'No one can answer this: the agent runs unattended. Decide yourself and continue.'
 export const DISMISSED_V2 = 'The user dismissed this question.'
-export const OTHER_FORM_V2 = 'OpenClaude Desktop can’t show this form. Continue without it.'
+export const OTHER_FORM_V2 = 'Kyro can’t show this form. Continue without it.'
 export const CANCELLED_V2 = 'The approval was cancelled.'
 export const DECLINED_V2 = 'The user declined this tool call.'
 export const PLAN_APPROVED_V2 = 'The plan is approved. Implement it now.'
@@ -263,7 +263,7 @@ export const ASKS_V2 = {
     const api = await this.bridge.v2Api()
     const reply = (decision, message) => this.answerAskV2(request.id, () => api.post(sessionRoute(request.sessionID ?? this.sessionID, `/permission/${encodeURIComponent(request.id)}/reply`), { decision, ...(message ? { message } : {}) }))
     const action = typeof request.action === 'string' ? request.action : ''
-    // OpenClaude Desktop's own tools need no card here: the app asks the user itself where it matters (as for Codex).
+    // Kyro's own tools need no card here: the app asks the user itself where it matters (as for Codex).
     if (this.bridge.appTools && action.startsWith(appToolsPrefix(this.bridge.appTools))) return reply('once')
     const part = this.toolPartForV2(request.source)
     const tool = part?.tool

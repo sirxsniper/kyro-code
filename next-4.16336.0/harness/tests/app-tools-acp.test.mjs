@@ -1,4 +1,4 @@
-// OpenClaude Desktop's own tools server ("code_desktop") on the ACP bridge (packages/acp-bridge/src/app-tools.js): every
+// Kyro's own tools server ("code_desktop") on the ACP bridge (packages/acp-bridge/src/app-tools.js): every
 // app session's ACP session/new | resume | load carries the stdio mcpServers entry from CODE_DESKTOP_AGENT_TOOLS_*,
 // its env naming the session (the app's start token on thread/start, the thread id once the thread exists, a fork's
 // own id); throwaway sessions (model discovery, side questions) never get one; without the variables nothing changes.
@@ -13,12 +13,13 @@ import { serve } from '../packages/acp-bridge/src/server.js'
 import { LineTransport } from '../packages/acp-bridge/src/transport.js'
 import { adapterById } from '../packages/acp-bridge/src/agents/index.js'
 import { appToolsServer, acpAppToolsServer, withRunAsNodeInCommand, sessionIdentityOf, sessionToken, SESSION_CONFIG_KEY } from '../packages/acp-bridge/src/app-tools.js'
+import { NODE_AGENT } from './portable.mjs'
 
 const FAKE_AGENT = path.resolve(import.meta.dirname, '../packages/acp-bridge/testing/fake-acp-agent.mjs')
 const tmp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cdt-acp-')))
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const TOOLS = {
-  CODE_DESKTOP_AGENT_TOOLS_SERVER: JSON.stringify({ name: 'code_desktop', command: '/Apps/OpenClaude Desktop', args: ['/Apps/agent-tools-server.mjs'], env: { ELECTRON_RUN_AS_NODE: '1' } }),
+  CODE_DESKTOP_AGENT_TOOLS_SERVER: JSON.stringify({ name: 'code_desktop', command: '/Apps/Kyro', args: ['/Apps/agent-tools-server.mjs'], env: { ELECTRON_RUN_AS_NODE: '1' } }),
   CODE_DESKTOP_AGENT_TOOLS_SOCKET: '/tmp/cd-tools-x/s',
   CODE_DESKTOP_AGENT_TOOLS_TOKEN: 'tok',
 }
@@ -30,7 +31,7 @@ function bridge({ adapter = { ...adapterById('antigravity'), spareHost: false },
   const server = serve({
     input: toServer, output: toClient, adapter, log: () => {},
     env: {
-      PATH: process.env.PATH, HOME: home, CODE_DESKTOP_AGENT_BINARY: FAKE_AGENT, CODE_DESKTOP_AGENT_RUNNER: 'node',
+      PATH: process.env.PATH, HOME: home, ...NODE_AGENT, CODE_DESKTOP_AGENT_BINARY: FAKE_AGENT, CODE_DESKTOP_AGENT_RUNNER: 'node',
       CODE_DESKTOP_NODE_BINARY: process.execPath, CODE_DESKTOP_AGENT_VERSION: '1.0.0', CODE_DESKTOP_BRIDGE_STATE: path.join(home, 'state'), CODE_DESKTOP_ACP_NO_SANDBOX: '1',
       FAKE_ACP_LOG: logFile, ...env,
     },
@@ -67,12 +68,12 @@ const namedSession = (mcpServers) => {
 test('app-tools.js: the ACP entry carries the server env, the socket, the token and the session', () => {
   const server = appToolsServer(TOOLS)
   assert.deepEqual(acpAppToolsServer(server, 'thread-1'), {
-    name: 'code_desktop', command: '/Apps/OpenClaude Desktop', args: ['/Apps/agent-tools-server.mjs'],
+    name: 'code_desktop', command: '/Apps/Kyro', args: ['/Apps/agent-tools-server.mjs'],
     env: [{ name: 'ELECTRON_RUN_AS_NODE', value: '1' }, { name: 'CODE_DESKTOP_AGENT_TOOLS_SOCKET', value: '/tmp/cd-tools-x/s' }, { name: 'CODE_DESKTOP_AGENT_TOOLS_TOKEN', value: sessionToken('tok', 'thread-1') }, { name: 'CODE_DESKTOP_AGENT_SESSION', value: 'thread-1' }],
   })
   // Gemini CLI drops ELECTRON_RUN_AS_NODE from a server's env: it rides in the command instead (else a second app opens).
   assert.deepEqual(acpAppToolsServer(server, 'thread-1', { runAsNodeInCommand: true }), {
-    name: 'code_desktop', command: '/usr/bin/env', args: ['ELECTRON_RUN_AS_NODE=1', '/Apps/OpenClaude Desktop', '/Apps/agent-tools-server.mjs'],
+    name: 'code_desktop', command: '/usr/bin/env', args: ['ELECTRON_RUN_AS_NODE=1', '/Apps/Kyro', '/Apps/agent-tools-server.mjs'],
     env: [{ name: 'CODE_DESKTOP_AGENT_TOOLS_SOCKET', value: '/tmp/cd-tools-x/s' }, { name: 'CODE_DESKTOP_AGENT_TOOLS_TOKEN', value: sessionToken('tok', 'thread-1') }, { name: 'CODE_DESKTOP_AGENT_SESSION', value: 'thread-1' }],
   })
   const plain = { name: 'x', command: '/usr/bin/node', args: ['s.mjs'], env: { A: '1' } }
@@ -100,7 +101,7 @@ test('ACP: new threads use the app’s start token, reopened ones their id; disc
     assert.equal(created.length, 1)
     const entry = created[0].params.mcpServers[0]
     assert.equal(entry.name, 'code_desktop')
-    assert.equal(entry.command, '/Apps/OpenClaude Desktop')
+    assert.equal(entry.command, '/Apps/Kyro')
     assert.deepEqual(entry.args, ['/Apps/agent-tools-server.mjs'])
     assert.deepEqual(Object.fromEntries(entry.env.map((item) => [item.name, item.value])), { ELECTRON_RUN_AS_NODE: '1', CODE_DESKTOP_AGENT_TOOLS_SOCKET: '/tmp/cd-tools-x/s', CODE_DESKTOP_AGENT_TOOLS_TOKEN: sessionToken('tok', token), CODE_DESKTOP_AGENT_SESSION: token })
     // Without a start token a new thread's first process runs without it (the id comes with the agent's answer).
